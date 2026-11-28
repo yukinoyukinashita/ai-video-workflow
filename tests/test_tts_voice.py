@@ -65,6 +65,28 @@ class TestTTSVoice(unittest.IsolatedAsyncioTestCase):
     @patch("tools.tts_voice.ffmpeg_executable", return_value="ffmpeg")
     @patch("tools.tts_voice.duration_of", return_value=1.0)
     @patch("tools.tts_voice.synth", new_callable=AsyncMock)
+    async def test_partial_regeneration_refuses_to_keep_stale_unselected_script_segments(
+        self, synth, duration, ffmpeg
+    ):
+        async def write_audio(text, voice, rate, path):
+            path.write_bytes(b"fake-mp3")
+            return []
+        synth.side_effect = write_audio
+        await tts_voice.generate(self.project, "voice", "+0%", "03_Script/script_final.md")
+        script = self.project / "03_Script" / "script_final.md"
+        script.write_text(
+            "## 段落一：开场\n\n第一句。\n\n## 段落二：解释\n\n第二句已修改。\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(ValueError, "旧音频段未包含"):
+            await tts_voice.generate(
+                self.project, "voice", "+0%", "03_Script/script_final.md",
+                only=["1"], overwrite=True
+            )
+
+    @patch("tools.tts_voice.ffmpeg_executable", return_value="ffmpeg")
+    @patch("tools.tts_voice.duration_of", return_value=1.0)
+    @patch("tools.tts_voice.synth", new_callable=AsyncMock)
     async def test_partial_overwrite_recalculates_following_segment_offsets(self, synth, duration, ffmpeg):
         async def write_audio(text, voice, rate, path):
             path.write_bytes(b"new-audio")
