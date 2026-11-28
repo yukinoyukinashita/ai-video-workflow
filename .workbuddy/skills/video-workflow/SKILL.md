@@ -188,3 +188,14 @@ python -m videoflow knowledge list / show 02 / check
 - `python -m videoflow review status --project <项目>`
 
 内部审核独立于用户 G01/G02：审核记录绑定目标文件 SHA-256，文件发生变化后旧 pass 自动失效。C 模式下不能用 `gate G01/G02 pass` 冒充用户确认；G03 仍使用原来的用户 gate。当前 CLI 提供的是审核记录与放行基础机制，返工内容和复检安排仍由 Agent 按阶段规程执行，尚未实现完整自动调度。
+
+
+生产适配器清单（默认 `adapters/registry.json`）：
+- `python -m videoflow adapter list`
+- `python -m videoflow adapter show <adapter_id>`
+- `python -m videoflow adapter add <manifest.json>`
+- `python -m videoflow adapter plan video_rendering render`
+
+适配器 manifest 必须声明 provider、capability、runtime 类型、operations 输入/输出 schema、费用确认要求和验证证据。适配器 Ready 必须与能力注册表中的 Ready provider 一致，且请求的 operation 也必须在能力注册表中被验证。可能产生费用的适配器必须声明 `requires_confirmation=true`。
+
+**adapter plan 只列出候选，不会调用任何 API、终端命令、浏览器或 Agent 工具。** 具体执行必须由当前平台提供的、已授权的工具/连接器完成，并记录真实结果；不要把候选计划当成任务已执行。
