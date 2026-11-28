@@ -13,7 +13,7 @@ from videoflow.builtin_adapters import (
     verify_video_engine_adapter,
     _resolve_safe_template,
 )
-from videoflow.capabilities import load_registry, set_capability
+from videoflow.capabilities import load_registry, save_registry, set_capability
 from videoflow.store import Project, VideoflowError
 from videoflow.cli import main
 
@@ -151,6 +151,14 @@ class TestVideoEngineAdapterVerification(unittest.TestCase):
             "notes": "mock verification"
         }
         register_adapter(manifest, self.adapter_path)
+        cap_data = load_registry(self.capability_path)
+        cap_data["initialized"] = True
+        cap_data["selected_production_routes"] = [{
+            "name": "local_render",
+            "required_capabilities": ["video_rendering"],
+            "configured_at": "2026-11-28T12:00:00+00:00"
+        }]
+        save_registry(cap_data, self.capability_path)
         with patch("videoflow.cli.execute_builtin_adapter") as execute:
             code = main([
                 "adapter", "run", "builtin.video_engine", "render",
@@ -179,6 +187,11 @@ class TestVideoEngineAdapterVerification(unittest.TestCase):
             interfaces=["render"], verification_method="test",
             verification_note="mock verification", path=self.capability_path
         )
+        setup_code = main([
+            "setup", "--file", str(self.capability_path), "complete",
+            "--route", "local_render", "--require", "video_rendering"
+        ])
+        self.assertEqual(setup_code, 0)
         with patch("videoflow.cli.execute_builtin_adapter") as execute:
             execute.return_value = {"status": "success", "outputs": []}
             code = main([
