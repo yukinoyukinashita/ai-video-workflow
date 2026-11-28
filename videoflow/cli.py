@@ -35,6 +35,7 @@ from .store import (
 from .capabilities import REGISTRY_PATH, capability_summary, load_registry, set_capability
 from .reviews import REVIEW_GATES, add_review, latest_review, load_reviews
 from .adapters import ADAPTER_REGISTRY_PATH, load_adapter_registry, plan_adapters, register_adapter
+from .builtin_adapters import execute_builtin_adapter, verify_video_engine_adapter
 
 ROLES = ("Researcher", "Strategist", "Writer", "Director", "Producer", "Editor", "Critic", "Agent")
 
@@ -605,6 +606,32 @@ def cmd_adapter(args):
             raise VideoflowError(f"未登记适配器：{args.adapter_id}")
         print(dump(item))
         return 0
+    if args.action == "verify":
+        if args.adapter_id != "builtin.video_engine":
+            raise VideoflowError("当前只支持对内置 video_engine 适配器执行真实验证。")
+        evidence = verify_video_engine_adapter(
+            registry_path, Path(args.capability_file) if args.capability_file else REGISTRY_PATH
+        )
+        print("video_engine 真实渲染验证通过，适配器和 video_rendering 能力已标记 Ready。")
+        print(dump(evidence))
+        return 0
+    if args.action == "run":
+        data = load_adapter_registry(registry_path)
+        manifest = next((x for x in data["adapters"] if x["adapter_id"] == args.adapter_id), None)
+        if manifest is None:
+            raise VideoflowError(f"未登记适配器：{args.adapter_id}")
+        candidates = plan_adapters(
+            manifest["capability"], args.operation, adapter_path=registry_path,
+            capability_path=Path(args.capability_file) if args.capability_file else REGISTRY_PATH,
+        )
+        if not any(x["adapter_id"] == args.adapter_id for x in candidates):
+            raise VideoflowError("适配器未通过 Ready 能力/provider/operation 检查，拒绝执行。")
+        result = execute_builtin_adapter(
+            args.adapter_id, args.operation, args.project, args.job,
+            resume=args.resume, overwrite=args.overwrite,
+        )
+        print(dump(result))
+        return 0
     if args.action == "add":
         manifest_path = Path(args.manifest)
         try:
@@ -778,6 +805,23 @@ def build_parser():
     c = ada.add_parser("plan", help="根据 Ready 能力和适配器清单生成调用候选")
     c.add_argument("capability")
     c.add_argument("operation")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
+
+    c = ada.add_parser("verify", help="执行内置 video_engine 的真实最小渲染验证")
+    c.add_argument("adapter_id", choices=["builtin.video_engine"])
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
+
+    c = ada.add_parser("run", help="执行已验证的内置适配器")
+    c.add_argument("adapter_id")
+    c.add_argument("operation")
+    c.add_argument("--project", required=True, help="videoflow 项目目录")
+    c.add_argument("--job", required=True, help="项目内 video_engine job JSON 路径")
+    c.add_argument("--resume", action="store_true", help="按渲染报告续跑")
+    c.add_argument("--overwrite", action="store_true", help="允许覆盖已存在的输出文件")
     c.add_argument("--registry", help="适配器注册表路径")
     c.add_argument("--capability-file", help="能力注册表路径")
     c.set_defaults(func=cmd_adapter)
