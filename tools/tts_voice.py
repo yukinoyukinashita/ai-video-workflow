@@ -197,7 +197,7 @@ async def generate(project: Path, voice: str, rate: str, script: str,
             "seconds": seconds,
             "words": words,
         }
-        print(f"seg_{index:02d} {seconds:6.2f}s {segment['title'][:24]}")
+        print(f"seg_{index:02d} {seconds:6.2f}s")
 
     ordered = [results[index] for index in sorted(results)]
     total = 0.0
