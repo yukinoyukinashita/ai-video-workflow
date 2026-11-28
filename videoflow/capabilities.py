@@ -125,7 +125,7 @@ def set_capability(cid, status, provider=None, interfaces=None, verification_met
         }
     elif status in ("pending", "unavailable"):
         item["verification"] = {"verified_at": None, "method": None, "notes": verification_note}
-    data["initialized"] = any(x["status"] == "ready" for x in data["capabilities"])
+    # Ready 只代表单项能力验证成功；工作流初始化还需要明确选择路线并声明该路线的最低能力集。
     save_registry(data, path)
     return item, data
 
