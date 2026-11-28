@@ -149,7 +149,7 @@ def smoke_test_video_engine():
             stream.writeframes(b"\x00\x00" * frames)
         job = {
             "title": "videoflow adapter smoke test",
-            "template": "static_default.html",
+            "template": "image_full.html",
             "resolution": "1920x1080",
             "output": "smoke.mp4",
             "workdir": "render_work",
