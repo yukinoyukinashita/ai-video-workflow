@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from videoflow.capabilities import load_registry, set_capability  # noqa: E402
+from videoflow.adapters import plan_adapters, register_adapter
 from videoflow.cli import main  # noqa: E402
 from videoflow.reviews import add_review, latest_review  # noqa: E402
 from videoflow.store import Project  # noqa: E402
@@ -143,6 +144,68 @@ class TestInternalReview(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Critic 放行无效", out)
 
+
+
+class TestAdapterRegistry(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.cap_path = self.root / "capabilities.json"
+        self.adapter_path = self.root / "adapters.json"
+        set_capability(
+            "video_rendering", "ready", provider="local_ffmpeg",
+            interfaces=["render"],
+            verification_method="render smoke test",
+            verification_note="在临时目录成功导出短视频",
+            path=self.cap_path,
+        )
+        self.manifest = {
+            "adapter_id": "local.ffmpeg",
+            "provider": "local_ffmpeg",
+            "capability": "video_rendering",
+            "status": "ready",
+            "runtime": {"kind": "local_command", "entrypoint": "ffmpeg"},
+            "operations": {
+                "render": {
+                    "input_schema": {"type": "object"},
+                    "output_schema": {"type": "object"}
+                }
+            },
+            "cost": {"may_incur_cost": False, "requires_confirmation": False},
+            "verification": {
+                "verified_at": "2026-11-28T12:00:00+08:00",
+                "method": "临时目录 smoke test",
+                "notes": "真实渲染成功"
+            },
+            "constraints": {"formats": ["mp4"]}
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_plan_only_returns_ready_provider_and_verified_operation(self):
+        register_adapter(self.manifest, self.adapter_path)
+        candidates = plan_adapters("video_rendering", "render",
+                                   adapter_path=self.adapter_path, capability_path=self.cap_path)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["adapter_id"], "local.ffmpeg")
+
+    def test_unverified_operation_cannot_be_planned(self):
+        self.manifest["operations"]["transcode"] = {"input_schema": {}, "output_schema": {}}
+        register_adapter(self.manifest, self.adapter_path)
+        with self.assertRaises(Exception):
+            plan_adapters("video_rendering", "transcode",
+                          adapter_path=self.adapter_path, capability_path=self.cap_path)
+
+    def test_paid_adapter_must_require_confirmation(self):
+        self.manifest["cost"] = {"may_incur_cost": True, "requires_confirmation": False}
+        with self.assertRaises(Exception):
+            register_adapter(self.manifest, self.adapter_path)
+
+    def test_manifest_rejects_secret_values(self):
+        self.manifest["auth"] = {"api_key": "not-a-real-key"}
+        with self.assertRaises(Exception):
+            register_adapter(self.manifest, self.adapter_path)
 
 if __name__ == "__main__":
     unittest.main()
