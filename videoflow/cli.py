@@ -35,7 +35,7 @@ from .store import (
 from .capabilities import REGISTRY_PATH, capability_summary, load_registry, set_capability
 from .reviews import REVIEW_GATES, add_review, latest_review, load_reviews
 from .adapters import ADAPTER_REGISTRY_PATH, load_adapter_registry, plan_adapters, register_adapter
-from .builtin_adapters import execute_builtin_adapter, verify_video_engine_adapter
+from .builtin_adapters import execute_builtin_adapter, verify_edge_tts_adapter, verify_video_engine_adapter
 
 ROLES = ("Researcher", "Strategist", "Writer", "Director", "Producer", "Editor", "Critic", "Agent")
 
@@ -607,12 +607,15 @@ def cmd_adapter(args):
         print(dump(item))
         return 0
     if args.action == "verify":
-        if args.adapter_id != "builtin.video_engine":
-            raise VideoflowError("当前只支持对内置 video_engine 适配器执行真实验证。")
-        evidence = verify_video_engine_adapter(
-            registry_path, Path(args.capability_file) if args.capability_file else REGISTRY_PATH
-        )
-        print("video_engine 真实渲染验证通过，适配器和 video_rendering 能力已标记 Ready。")
+        capability_path = Path(args.capability_file) if args.capability_file else REGISTRY_PATH
+        if args.adapter_id == "builtin.video_engine":
+            evidence = verify_video_engine_adapter(registry_path, capability_path)
+            print("video_engine 真实渲染验证通过，适配器和 video_rendering 能力已标记 Ready。")
+        elif args.adapter_id == "builtin.edge_tts":
+            evidence = verify_edge_tts_adapter(registry_path, capability_path)
+            print("edge-tts 真实网络合成验证通过，适配器和 text_to_speech 能力已标记 Ready。")
+        else:
+            raise VideoflowError(f"当前不支持验证该内置适配器：{args.adapter_id}")
         print(dump(evidence))
         return 0
     if args.action == "run":
@@ -822,8 +825,8 @@ def build_parser():
     c.add_argument("--capability-file", help="能力注册表路径")
     c.set_defaults(func=cmd_adapter)
 
-    c = ada.add_parser("verify", help="执行内置 video_engine 的真实最小渲染验证")
-    c.add_argument("adapter_id", choices=["builtin.video_engine"])
+    c = ada.add_parser("verify", help="对内置 video_engine/edge-tts 执行真实能力验证")
+    c.add_argument("adapter_id", choices=["builtin.video_engine", "builtin.edge_tts"])
     c.add_argument("--registry", help="适配器注册表路径")
     c.add_argument("--capability-file", help="能力注册表路径")
     c.set_defaults(func=cmd_adapter)
