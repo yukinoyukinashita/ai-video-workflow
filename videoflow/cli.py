@@ -30,6 +30,10 @@ from .store import (
     write_text,
 )
 
+
+from .capabilities import REGISTRY_PATH, capability_summary, load_registry, set_capability
+from .reviews import REVIEW_GATES, add_review, latest_review, load_reviews
+
 ROLES = ("Researcher", "Strategist", "Writer", "Director", "Producer", "Editor", "Critic", "Agent")
 
 
@@ -138,7 +142,11 @@ def cmd_enter(args):
 def cmd_done(args):
     project, s = _open(args)
     sid = _stage_id(args.stage)
-    if STAGE_BY_ID[sid].gate and s["gates"][sid]["decision"] != "pass":
+    if s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES:
+        review, problem = latest_review(project, sid)
+        if problem:
+            raise VideoflowError(f"{sid} 需要 Critic 内部审核放行：{problem}")
+    if STAGE_BY_ID[sid].gate and not (s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES) and s["gates"][sid]["decision"] != "pass":
         raise VideoflowError(
             f"{sid} 是人工闸门，只有用户能作出结论，不能用 done 标记完成。"
             f"请用 gate {sid} pass --comment \"<用户意见>\" 记录结论。")
@@ -511,6 +519,116 @@ def cmd_brief(args):
     return 0
 
 
+
+def cmd_capability(args):
+    path = Path(args.file) if args.file else REGISTRY_PATH
+    if args.action == "list":
+        data = load_registry(path)
+        print(f"初始化状态：{'已登记能力' if data['initialized'] else '未完成'}")
+        counts = capability_summary(data)
+        print("能力统计：" + " / ".join(f"{k}={v}" for k, v in counts.items()))
+        for item in data["capabilities"]:
+            print(f"- {item['id']}\t{item['status']}\t{item.get('provider') or 'provider 未指定'}")
+        return 0
+    if args.action == "show":
+        data = load_registry(path)
+        item = next((x for x in data["capabilities"] if x["id"] == args.id), None)
+        if item is None:
+            raise VideoflowError(f"未登记能力：{args.id}")
+        print(dump(item))
+        return 0
+    item, data = set_capability(
+        args.id, args.status, provider=args.provider, interfaces=args.interface,
+        verification_method=args.verification_method,
+        verification_note=args.verification_note, path=path,
+    )
+    print(f"能力 {item['id']} 已登记为 {item['status']}。")
+    print(f"注册表：{path}")
+    return 0
+
+
+def cmd_setup(args):
+    path = Path(args.file) if args.file else REGISTRY_PATH
+    data = load_registry(path)
+    counts = capability_summary(data)
+    print(f"工作流初始化：{'已有 Ready 能力' if data['initialized'] else '尚未完成能力验证'}")
+    print(f"能力数量：{len(data['capabilities'])}")
+    for status, count in counts.items():
+        print(f"  {status}: {count}")
+    if not data["capabilities"]:
+        print("尚未登记任何能力。根据当前平台逐项执行 capability set；不要预先假设工具可用。")
+    if args.route:
+        ready = [x["id"] for x in data["capabilities"] if x["status"] == "ready"]
+        print(f"指定路线：{args.route}")
+        print("Ready 能力：" + (", ".join(ready) if ready else "无"))
+    print("注意：此命令只检查注册数据，不会自动探测平台或调用外部服务。")
+    return 0
+
+
+def cmd_review(args):
+    project, state = _open(args)
+    gate = args.gate.upper()
+    record = add_review(project, gate, args.artifact, args.decision, args.reviewer,
+                        issues=args.issue, note=args.note)
+    stage = state["stages"][gate]
+    state["current_stage"] = gate
+    stage["visits"] += 1
+    stage["entered_at"] = record["reviewed_at"]
+    if args.decision == "pass":
+        stage["status"] = "done"
+        stage["done_at"] = record["reviewed_at"]
+        stage["done_count"] += 1
+        stage["task"] = None
+    else:
+        stage["status"] = "rework" if args.decision == "fail" else "waiting_user"
+        stage["task"] = "Critic 内部审核未放行：" + (args.note or "；".join(record["issues"]) or "需补充信息")
+    _commit(project, state, "internal_review", stage=gate, decision=args.decision,
+            artifact=record["artifact"], artifact_sha256=record["artifact_sha256"],
+            reviewer=record["reviewer"], revision_round=record["revision_round"],
+            issues=record["issues"], note=record["note"])
+    print(f"Critic 内部审核 {gate}：{args.decision}，目标 {record['artifact']}。")
+    print(f"产物 SHA-256：{record['artifact_sha256']}")
+    if record["issues"]:
+        for issue in record["issues"]:
+            print(f"- {issue}")
+    if args.decision != "pass":
+        print("当前版本未放行；修订产物后必须重新提交审核。")
+    return 0
+
+
+def cmd_review_status(args):
+    project, state = _open(args)
+    gates = [args.gate.upper()] if args.gate else list(REVIEW_GATES)
+    for gate in gates:
+        record, problem = latest_review(project, gate)
+        if record is None:
+            print(f"{gate}: {problem}")
+            continue
+        print(f"{gate}: {record['decision']} | {record['artifact']} | {record['reviewed_at']}")
+        print(f"  reviewer={record['reviewer']} revision_round={record['revision_round']}")
+        if problem:
+            print(f"  状态：{problem}")
+        for issue in record["issues"]:
+            print(f"  - {issue}")
+    return 0
+
+
+def cmd_decision(args):
+    project, state = _open(args)
+    gate = args.gate.upper()
+    if gate not in REVIEW_GATES:
+        raise VideoflowError(f"主题托管模式的 Agent 决策只支持：{', '.join(REVIEW_GATES)}")
+    if state.get("production_mode") != "theme_autopilot":
+        raise VideoflowError("agent decision 仅用于 theme_autopilot 模式；请先用 mode theme_autopilot")
+    if not args.reason.strip():
+        raise VideoflowError("Agent 决策必须记录理由（--reason）")
+    payload = {"gate": gate, "decision": "agent_decision", "summary": args.summary,
+               "reason": args.reason, "decided_at": now()}
+    _commit(project, state, "agent_decision", **payload)
+    print(f"{gate} 已记录 Agent 决策（不是用户通过）：{args.summary}")
+    return 0
+
+
 # ---------------- 解析器 ----------------
 
 
@@ -532,6 +650,57 @@ def build_parser():
     c.add_argument("--type", help="视频类型，例如 02 或“科普知识与教育类”")
     c.add_argument("--network", default="unknown", help="网络模式：domestic / international / both / unknown")
     c.set_defaults(func=cmd_init)
+
+
+    cap = sub.add_parser("capability", help="查看或登记工作流安装级能力（不执行外部服务调用）")
+    ca = cap.add_subparsers(dest="action", required=True)
+    c = ca.add_parser("list", help="列出能力及状态")
+    c.add_argument("--file", help="能力注册表路径（默认 capabilities/registry.json）")
+    c.set_defaults(func=cmd_capability)
+    c = ca.add_parser("show", help="查看一项能力")
+    c.add_argument("id")
+    c.add_argument("--file", help="能力注册表路径")
+    c.set_defaults(func=cmd_capability)
+    c = ca.add_parser("set", help="登记能力状态；Ready 必须附真实验证记录")
+    c.add_argument("id")
+    c.add_argument("status", choices=["pending", "ready", "unavailable", "degraded"])
+    c.add_argument("--provider")
+    c.add_argument("--interface", action="append", default=[])
+    c.add_argument("--verification-method")
+    c.add_argument("--verification-note")
+    c.add_argument("--file", help="能力注册表路径")
+    c.set_defaults(func=cmd_capability)
+
+    c = sub.add_parser("setup", help="检查首次安装能力注册状态（只读，不自动探测）")
+    c.add_argument("--route", help="用户选择的生产路线")
+    c.add_argument("--file", help="能力注册表路径")
+    c.set_defaults(func=cmd_setup)
+
+    rev = sub.add_parser("review", help="Critic 内部审核（与用户 G01/G02 闸门分离）")
+    ra = rev.add_subparsers(dest="action", required=True)
+    c = ra.add_parser("add", help="对产物当前版本记录内部审核")
+    c.add_argument("gate", choices=["G01", "G02"])
+    c.add_argument("artifact")
+    c.add_argument("decision", choices=["pass", "fail", "blocked"])
+    c.add_argument("--reviewer", default="Critic")
+    c.add_argument("--issue", action="append", default=[])
+    c.add_argument("--note")
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_review)
+    c = ra.add_parser("status", help="查看当前有效的内部审核")
+    c.add_argument("gate", nargs="?", choices=["G01", "G02"])
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_review_status)
+
+    c = sub.add_parser("decision", help="记录主题托管模式的 Agent 决策（不是用户通过）")
+    c.add_argument("gate", choices=["G01", "G02"])
+    c.add_argument("summary")
+    c.add_argument("--reason", required=True)
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_decision)
 
     sub.add_parser("list", parents=[common], help="列出所有项目").set_defaults(func=cmd_list)
     sub.add_parser("stages", help="列出阶段目录（地图）").set_defaults(func=cmd_stages)
