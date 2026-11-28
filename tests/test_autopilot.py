@@ -89,6 +89,9 @@ class TestInternalReview(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.script = self.project.root / "03_Script" / "script_v01.md"
         self.script.write_text("第一版脚本", encoding="utf-8")
+        code, _, err = run("artifact", "add", "03_Script/script_v01.md", "--stage", "S04",
+                           "--role", "Writer", "--project", str(self.project.root))
+        self.assertEqual(code, 0, err)
 
     def tearDown(self):
         self.tmp.cleanup()
