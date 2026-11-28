@@ -197,7 +197,9 @@ python -m videoflow knowledge list / show 02 / check
 - \`python -m videoflow adapter add <manifest.json>\`
 - \`python -m videoflow adapter plan video_rendering render\`
 
-适配器 manifest 示例见 \`adapters/manifest.example.json\`。当前内置可选渲染后端清单为 \`adapters/video_engine.manifest.json\`。
+适配器 manifest 示例见 `adapters/manifest.example.json`。当前内置可选后端：
+- `adapters/video_engine.manifest.json`：本地 HTML 模板渲染。
+- `adapters/edge_tts.manifest.json`：复用现有 `tools/tts_voice.py` 的在线旁白合成。
 
 **内置 video_engine 后端接入步骤：**
 1. 登记清单：\`python -m videoflow adapter add adapters/video_engine.manifest.json\`
@@ -207,6 +209,15 @@ python -m videoflow knowledge list / show 02 / check
 5. 执行：\`python -m videoflow adapter run builtin.video_engine render --project <项目目录> --job <项目内job.json> --resume\`
 
 真实验证会临时生成短音频并导出一段测试 MP4，结束后清理临时文件；需要 Playwright、Chromium 和 FFmpeg。它不会调用付费模型。若验证失败，适配器不会被标记为 Ready。已有输出默认禁止覆盖；确需覆盖时先备份，再显式添加 \`--overwrite\`。
+
+**edge-tts 后端接入：**
+1. 登记：`python -m videoflow adapter add adapters/edge_tts.manifest.json`
+2. 用户主动执行 `python -m videoflow adapter verify builtin.edge_tts`。该验证会向在线 Edge TTS 服务发送固定英文短句，并在本地检查返回 MP3；只有成功后才登记 Ready。
+3. 将 `text_to_speech` 纳入所选生产路线。
+4. 在项目目录创建 TTS job JSON，字段仅允许 `script`、`voice`、`rate`、`only`；不得包含凭据。
+5. 执行 `python -m videoflow adapter run builtin.edge_tts synthesize --project <项目目录> --job <项目内job.json> --resume`。
+
+该适配器复用仓库已有的 edge-tts 和词级时间戳实现，不引入新的 TTS 框架。没有直接 API 费用不代表没有服务条款限制；发布前仍需确认音色使用条件。默认不覆盖既有音频，重新生成必须显式使用 `--overwrite`。
 
 适配器 Ready 必须与能力注册表中的 Ready provider 一致，且请求的 operation 也必须在能力注册表中被验证。执行还要求工作流已完成首次初始化，并且所选路线包含该能力。可能产生费用的适配器必须声明 \`requires_confirmation=true\`。
 
