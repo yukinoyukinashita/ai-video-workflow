@@ -25,3 +25,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_autopilot.py" -v
       - name: Run production adapter safety tests
         run: python -m unittest discover -s tests -p "test_builtin_adapters.py" -v
+      - name: Run narration tool tests
+        run: python -m unittest discover -s tests -p "test_tts_voice.py" -v
