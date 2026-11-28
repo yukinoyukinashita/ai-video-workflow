@@ -164,3 +164,27 @@ python -m videoflow knowledge list / show 02 / check
 模式 A/B 继续沿用原有语义，不受模式 C 改动影响。
 
 完整规范：`docs/主题托管模式与质量放行规范.md`。**注意：当前 videoflow CLI 尚未实现模式 C 专属路由和内部审核命令**；在这些代码完成前，Agent 必须按文件规范显式执行与留档，不得把模式字符串当作自动化已生效。
+
+
+### 当前 CLI 可用命令（第二批实现）
+
+能力注册表（默认 `capabilities/registry.json`）：
+- `python -m videoflow capability list`
+- `python -m videoflow capability show video_rendering`
+- `python -m videoflow capability set file_io ready --provider <提供方> --interface read --interface write --verification-method "<测试方法>" --verification-note "<真实测试结果>"`
+- `python -m videoflow setup status`
+- `python -m videoflow setup complete --route "<生产路线>" --require file_io --require research`
+
+注意：
+- capability set 的 Ready 记录只是操作者对真实测试结果的登记；CLI 不会替你连接服务或自动探测。
+- 单项能力 Ready 不代表工作流初始化完成。只有明确选择路线并列出该路线全部最低能力后，setup complete 才会标记 initialized=true。
+- 不得虚构验证结果；API Key、Token、密码绝不能写入注册表。
+
+主题托管模式 C：
+- `python -m videoflow mode theme_autopilot --project <项目>`
+- `python -m videoflow decision G01 "<方向摘要>" --reason "<选择理由>" --project <项目>`
+- `python -m videoflow review add G01 <创意/研究产物路径> pass --project <项目>`
+- `python -m videoflow review add G02 <脚本产物路径> fail --issue "<问题>" --project <项目>`
+- `python -m videoflow review status --project <项目>`
+
+内部审核独立于用户 G01/G02：审核记录绑定目标文件 SHA-256，文件发生变化后旧 pass 自动失效。C 模式下不能用 `gate G01/G02 pass` 冒充用户确认；G03 仍使用原来的用户 gate。当前 CLI 提供的是审核记录与放行基础机制，返工内容和复检安排仍由 Agent 按阶段规程执行，尚未实现完整自动调度。
