@@ -255,6 +255,21 @@ python -m videoflow adapter verify builtin.video_engine
 
 新增适配器时，优先复用仓库已有工具或成熟开源项目，不要重复造轮子；不得通过任意 shell / Python entrypoint 执行未经审核的 manifest。
 
+## GPT 项目伙伴
+
+<div align="center">
+
+<img src="docs/assets/gpt-pixel-companion.svg" alt="GPT Pixel Companion — an original pixel-art dragon girl mascot" width="100%"/>
+
+**这只小龙娘，是本项目的像素代码伙伴。**  
+GPT 参与了项目的架构讨论、代码实现、测试分析与文档整理，也是这套工作流开发过程中的重要 AI 协作力量。
+
+<sub>她负责陪你整理思路、拆解问题、修补 Bug——当然，最终的创作决定权始终属于人类创作者。ฅ</sub>
+
+</div>
+
+---
+
 ## 许可证与第三方声明
 
 本项目以 [Apache License 2.0](LICENSE) 发布。仓库中的 `video_engine/` 提取并修改自 [Pixelle-Video](https://github.com/ATH-MaaS/Pixelle-Video)，其原始许可证和 NOTICE 保留在子目录中；第三方声明见根目录 [NOTICE](NOTICE)。
