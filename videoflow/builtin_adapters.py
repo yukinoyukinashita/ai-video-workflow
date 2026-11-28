@@ -84,7 +84,7 @@ def _resolve_safe_template(job):
     if template is None:
         size, name = DEFAULT_SIZE, DEFAULT_TEMPLATE
     else:
-        parts = Path(template.replace("\\\\", "/")).parts
+        parts = Path(template.replace("\\", "/")).parts
         if len(parts) == 1:
             size, name = job.get("resolution") or DEFAULT_SIZE, parts[0]
         else:
