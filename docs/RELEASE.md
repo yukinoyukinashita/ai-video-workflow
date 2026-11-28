@@ -28,23 +28,23 @@ GitHub 会根据默认分支自动生成源码归档。归档包括已提交的�
 
 ## 安装
 
-```bash
-python -m venv .venv
-```
-
 Windows PowerShell：
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 macOS / Linux：
 
 ```bash
-.venv/bin/python -m pip install -r requirements.txt
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-安装后请保持虚拟环境处于激活状态。若不激活，请使用虚拟环境内的 Python 解释器执行后续命令。
+后续命令均在已激活的虚拟环境中执行。若不激活，请使用虚拟环境内的 Python 解释器执行后续命令。
 
 若使用内置 HTML 渲染后端：
 
