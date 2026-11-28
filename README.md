@@ -119,15 +119,19 @@ cd ai-video-workflow
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 **macOS / Linux：**
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
+
+后续命令均在已激活的虚拟环境中执行。如果 PowerShell 不便激活虚拟环境，可将后续 `python` 替换为 `.venv\\Scripts\\python.exe`。
 
 如果使用本地 `video_engine`，还需要安装 Playwright Chromium：
 
