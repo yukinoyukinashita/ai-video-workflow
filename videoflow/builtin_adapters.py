@@ -5,7 +5,6 @@ executed. A manifest is metadata; executable handlers are mapped in this file.
 """
 
 import json
-import math
 import tempfile
 import wave
 from datetime import datetime, timezone
@@ -53,18 +52,26 @@ def validate_render_job_paths(project_root: Path, job_file: Path, job: dict):
                 _resolve_job_path(root, base, shot[field], f"shots[{index}].{field}")
     if job.get("bgm"):
         _resolve_job_path(root, base, job["bgm"].get("path"), "bgm.path")
-    # Explicit executable paths are permitted only when they point to a real,
-    # conventional FFmpeg binary. Bare names continue to resolve through PATH.
+    # Use the backend's configured FFmpeg resolution; a job must not choose
+    # an arbitrary executable path.
     for field, names in (("ffmpeg", {"ffmpeg", "ffmpeg.exe"}),
                          ("ffprobe", {"ffprobe", "ffprobe.exe"})):
         value = job.get(field)
-        if value:
-            candidate = Path(value)
-            if candidate.name.lower() not in names:
-                raise VideoflowError(f"job.{field} 只能指向 FFmpeg 对应可执行文件")
-            if candidate.is_absolute() or candidate.parent != Path("."):
-                if not candidate.is_file():
-                    raise VideoflowError(f"job.{field} 指定的可执行文件不存在：{candidate}")
+        if value and (not isinstance(value, str) or Path(value).name.lower() not in names
+                      or Path(value).is_absolute() or Path(value).parent != Path(".")):
+            raise VideoflowError(f"job.{field} 只能留空或使用 PATH 中的 {field} 可执行文件名")
+
+    template = job.get("template")
+    if template is not None:
+        if not isinstance(template, str) or not template.strip():
+            raise VideoflowError("job.template 必须是模板文件名或 WxH/模板文件名")
+        parts = Path(template.replace("\\\\", "/")).parts
+        if (Path(template).is_absolute() or len(parts) not in (1, 2)
+                or any(part in ("", ".", "..") for part in parts)
+                or not parts[-1].endswith(".html")):
+            raise VideoflowError("job.template 只能使用模板名或 WxH/模板名，不能使用绝对路径或目录穿越")
+        if len(parts) == 2 and not __import__("re").fullmatch(r"\\d{3,5}x\\d{3,5}", parts[0]):
+            raise VideoflowError("job.template 的尺寸目录必须是 WIDTHxHEIGHT")
 
 
 def render_with_video_engine(project_dir, job_path, resume=False, overwrite=False):
