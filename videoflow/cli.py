@@ -130,6 +130,8 @@ def cmd_enter(args):
             _, problem = latest_review(project, "G02")
             if problem:
                 raise VideoflowError(f"主题托管模式尚不能进入 {sid}：G02 Critic 内部审核未放行（{problem}）")
+        if sid == "G03" and s["stages"]["S08"]["status"] != "done":
+            raise VideoflowError("主题托管模式进入 G03 前，必须先完成 S08 质量检测并记录结果。")
     st = s["stages"][sid]
     prev = s["current_stage"]
     first_visit = st["visits"] == 0
