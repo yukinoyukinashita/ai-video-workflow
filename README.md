@@ -60,9 +60,6 @@ python tools/tts_voice.py --project "我的片子" --resume
 # 只重做第 3、4 段；默认拒绝覆盖，确认后再加 --overwrite
 python tools/tts_voice.py --project "我的片子" --only 3 4 --overwrite
 
-# 分镜数据 -> 可读的分镜表与镜头清单
-.venv/Scripts/python.exe tools/make_storyboard.py --project "我的片子"
-
 # 逐镜渲染（PIL 逐帧绘制 -> ffmpeg 编码）
 .venv/Scripts/python.exe -m tools.render.run --project "我的片子" --shots SH01 SH02
 
@@ -104,6 +101,17 @@ python -m videoflow adapter run builtin.edge_tts synthesize --project "VideoProj
 ```
 
 `edge-tts` 依赖在线服务；虽然没有直接 API 计费，仍需遵守服务条款并在公开发布前确认音色使用条件。验证命令只在用户主动执行时发送测试文本。
+
+### 项目专用脚本说明
+
+以下脚本保留了历史项目的镜头、素材或授权信息，不是通用工具：
+- `tools/tts_narration.py`：Project_001 的手工逐镜旁白草稿；新项目统一使用 `tools/tts_voice.py`。
+- `tools/export_delivery.py`：Project_001 专用交付脚本，包含该片的音乐授权和交付说明。
+- `tools/fix_stills.py`：Project_001 两张静帧的定点修补。
+- `tools/make_cover.py` 与 `tools/render/run.py`：包含 Project_002 的视觉/镜头实现。
+- `tools/make_music.py` 的 `build(total, out)` 可复用，但直接运行时默认输出到 Project_001；新项目请显式传入输出路径。
+
+不要把这些项目专用脚本当成通用能力接口；新生产流程应通过已验证的适配器和项目配置调用。
 
 ## 一个真实案例
 
