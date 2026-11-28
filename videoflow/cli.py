@@ -450,7 +450,7 @@ def cmd_sync(args):
 
 def cmd_check(args):
     project, s = _open(args)
-    problems = project.integrity(s)
+    problems = _workflow_integrity(project, s)
     if problems:
         print("发现问题：")
         for p in problems:
