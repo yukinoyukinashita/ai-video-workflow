@@ -156,6 +156,16 @@ async def generate(project: Path, voice: str, rate: str, script: str,
     results = load_previous_timing(timing_path, voice, rate, overwrite)
     results = {index: item for index, item in results.items()
                if 1 <= index <= len(segments)}
+    stale_unselected = [
+        index for index, item in results.items()
+        if item.get("text") != segments[index - 1]["text"] and index not in selected
+    ]
+    if stale_unselected:
+        raise ValueError(
+            "脚本已变化，但以下旧音频段未包含在本次任务中："
+            + ", ".join(map(str, stale_unselected))
+            + "。请将这些段号加入 --only，或完整重新生成。"
+        )
     ffmpeg = ffmpeg_executable()
 
     for index, segment in enumerate(segments, 1):
