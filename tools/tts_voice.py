@@ -154,6 +154,8 @@ async def generate(project: Path, voice: str, rate: str, script: str,
         raise ValueError("Invalid segment numbers: " + ", ".join(map(str, invalid)))
 
     results = load_previous_timing(timing_path, voice, rate, overwrite)
+    results = {index: item for index, item in results.items()
+               if 1 <= index <= len(segments)}
     ffmpeg = ffmpeg_executable()
 
     for index, segment in enumerate(segments, 1):
@@ -162,7 +164,10 @@ async def generate(project: Path, voice: str, rate: str, script: str,
         output = audio_dir / f"seg_{index:02d}.mp3"
         existing = results.get(index)
         if output.exists() and not overwrite:
-            if resume and existing and existing.get("file") == metadata_path(output):
+            if (resume and existing
+                    and existing.get("file") == metadata_path(output)
+                    and existing.get("text") == segment["text"]
+                    and output.stat().st_size > 0):
                 print(f"seg_{index:02d}: skipped (already complete)")
                 continue
             raise FileExistsError(f"Audio already exists: {output}. Use --resume or --overwrite.")
