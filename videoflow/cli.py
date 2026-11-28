@@ -835,7 +835,7 @@ def build_parser():
     c.add_argument("adapter_id")
     c.add_argument("operation")
     c.add_argument("--project", required=True, help="videoflow 项目目录")
-    c.add_argument("--job", required=True, help="项目内 video_engine job JSON 路径")
+    c.add_argument("--job", required=True, help="项目内适配器 job JSON 路径")
     c.add_argument("--resume", action="store_true", help="按渲染报告续跑")
     c.add_argument("--overwrite", action="store_true", help="允许覆盖已存在的输出文件")
     c.add_argument("--registry", help="适配器注册表路径")
