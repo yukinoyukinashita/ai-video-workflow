@@ -85,7 +85,7 @@ def _resolve_safe_template(job):
     if template is None:
         size, name = "1920x1080", "image_full.html"
     else:
-        parts = Path(template.replace("\\\\", "/")).parts
+        parts = Path(template.replace("\\", "/")).parts
         if len(parts) == 1:
             size, name = job.get("resolution") or "1920x1080", parts[0]
         else:
