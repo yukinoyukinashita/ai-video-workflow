@@ -408,6 +408,17 @@ def cmd_version_new(args):
 # ---------------- 查询与校验 ----------------
 
 
+def _workflow_integrity(project, state):
+    problems = project.integrity(state)
+    if state.get("production_mode") == "theme_autopilot":
+        for gate in REVIEW_GATES:
+            if state["stages"][gate]["status"] == "done":
+                record, problem = latest_review(project, gate)
+                if problem:
+                    problems.append(f"{gate} 已标记完成，但 Critic 放行无效：{problem}")
+    return problems
+
+
 def cmd_status(args):
     project, s = _open(args)
     if args.json:
@@ -416,7 +427,7 @@ def cmd_status(args):
     # 始终按状态文件现场生成，状态页文件缺失或过期时也能看到真实进度。
     sys.stdout.write(project.render_status(s) + "\n")
     if args.check:
-        problems = project.integrity(s)
+        problems = _workflow_integrity(project, s)
         print("\n".join(["校验结果：" + ("完好" if not problems else "发现问题")] +
                         [f"- {p}" for p in problems]))
     return 0
@@ -425,10 +436,10 @@ def cmd_status(args):
 def cmd_sync(args):
     """按状态文件和事件日志重新生成状态页，对齐计数。只修复记录，不改动任何创作文件。"""
     project, s = _open(args)
-    fixed = project.integrity(s)
+    fixed = _workflow_integrity(project, s)
     project.save(s)
     _commit(project, s, "sync", note="重新生成状态页并对齐记录")
-    remaining = project.integrity(s)
+    remaining = _workflow_integrity(project, s)
     print("已重新生成状态页。")
     if fixed:
         print("修复了：" + "；".join(fixed))
