@@ -85,14 +85,13 @@ class TestRenderPathBoundaries(unittest.TestCase):
 
 
     def test_template_resolution_ignores_untrusted_current_directory_file(self):
-        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as cwd:
             fake = Path(cwd) / "image_full.html"
             fake.write_text("<script>untrusted</script>", encoding="utf-8")
-            resolved = _resolve_safe_template({
-            "template": "image_full.html",
-            "resolution": "1920x1080"
-        })
+                resolved = _resolve_safe_template({
+                "template": "image_full.html",
+                "resolution": "1920x1080"
+            })
             self.assertNotEqual(resolved, fake.resolve())
             self.assertTrue(resolved.is_file())
 
