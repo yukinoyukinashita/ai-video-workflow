@@ -10,10 +10,10 @@ from videoflow.adapters import register_adapter
 from videoflow.builtin_adapters import (
     execute_builtin_adapter,
     validate_render_job_paths,
-    verify_video_engine_adapter,
+    verify_video_engine_adapter,\n    _resolve_safe_template,
 )
 from videoflow.capabilities import load_registry, set_capability
-from videoflow.store import Project, VideoflowError
+from videoflow.store import Project, VideoflowError\nfrom videoflow.cli import main
 
 
 def pending_video_engine_manifest():
@@ -81,6 +81,20 @@ class TestRenderPathBoundaries(unittest.TestCase):
                 self.root, self.job_file, self._job(ffmpeg="../../bin/ffmpeg.exe")
             )
 
+
+    def test_template_resolution_ignores_untrusted_current_directory_file(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as cwd:
+            fake = Path(cwd) / "image_full.html"
+            fake.write_text("<script>untrusted</script>", encoding="utf-8")
+            with patch("pathlib.Path.is_file", autospec=True, side_effect=Path.is_file):
+                resolved = _resolve_safe_template({
+                    "template": "image_full.html",
+                    "resolution": "1920x1080"
+                })
+            self.assertNotEqual(resolved, fake.resolve())
+            self.assertTrue(resolved.is_file())
+
     def test_unknown_adapter_never_executes_manifest_entrypoint(self):
         with self.assertRaises(VideoflowError):
             execute_builtin_adapter(
@@ -121,6 +135,59 @@ class TestVideoEngineAdapterVerification(unittest.TestCase):
         with self.assertRaises(VideoflowError):
             verify_video_engine_adapter(self.adapter_path, self.capability_path)
         self.assertFalse(self.capability_path.exists())
+
+
+    def test_cli_run_refuses_adapter_when_capability_is_not_ready(self):
+        project_dir = self.root / "Project_Test"
+        Project.create(project_dir, "test", None, "unknown")
+        job_file = project_dir / "render_job.json"
+        job_file.write_text("{}", encoding="utf-8")
+        manifest = pending_video_engine_manifest()
+        manifest["status"] = "ready"
+        manifest["verification"] = {
+            "verified_at": "2026-11-28T12:00:00+00:00",
+            "method": "test",
+            "notes": "mock verification"
+        }
+        register_adapter(manifest, self.adapter_path)
+        with patch("videoflow.cli.execute_builtin_adapter") as execute:
+            code = main([
+                "adapter", "run", "builtin.video_engine", "render",
+                "--project", str(project_dir), "--job", "render_job.json",
+                "--registry", str(self.adapter_path),
+                "--capability-file", str(self.capability_path)
+            ])
+            self.assertEqual(code, 2)
+            execute.assert_not_called()
+
+    def test_cli_run_invokes_only_a_ready_allowlisted_adapter(self):
+        project_dir = self.root / "Project_Test"
+        Project.create(project_dir, "test", None, "unknown")
+        job_file = project_dir / "render_job.json"
+        job_file.write_text("{}", encoding="utf-8")
+        manifest = pending_video_engine_manifest()
+        manifest["status"] = "ready"
+        manifest["verification"] = {
+            "verified_at": "2026-11-28T12:00:00+00:00",
+            "method": "test",
+            "notes": "mock verification"
+        }
+        register_adapter(manifest, self.adapter_path)
+        set_capability(
+            "video_rendering", "ready", provider="video_engine",
+            interfaces=["render"], verification_method="test",
+            verification_note="mock verification", path=self.capability_path
+        )
+        with patch("videoflow.cli.execute_builtin_adapter") as execute:
+            execute.return_value = {"status": "success", "outputs": []}
+            code = main([
+                "adapter", "run", "builtin.video_engine", "render",
+                "--project", str(project_dir), "--job", "render_job.json",
+                "--registry", str(self.adapter_path),
+                "--capability-file", str(self.capability_path)
+            ])
+            self.assertEqual(code, 0)
+            execute.assert_called_once()
 
     def test_existing_other_provider_is_not_overwritten(self):
         set_capability(
