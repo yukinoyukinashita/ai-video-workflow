@@ -5,6 +5,7 @@ executed. A manifest is metadata; executable handlers are mapped in this file.
 """
 
 import json
+import re
 import tempfile
 import wave
 from datetime import datetime, timezone
@@ -193,9 +194,9 @@ def verify_video_engine_adapter(adapter_path, capability_path):
     capability_data = load_registry(capability_path)
     existing = next((x for x in capability_data["capabilities"]
                      if x["id"] == "video_rendering"), None)
-    if existing and existing.get("status") == "ready" and existing.get("provider") not in (None, "video_engine"):
+    if existing and existing.get("provider") not in (None, "video_engine"):
         raise VideoflowError(
-            f"video_rendering 已由 {existing.get('provider')} 提供；不会覆盖现有能力配置。"
+            f"video_rendering 已登记提供方 {existing.get('provider')}；不会覆盖现有能力配置。"
         )
 
     evidence = smoke_test_video_engine()
