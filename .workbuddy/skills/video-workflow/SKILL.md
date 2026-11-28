@@ -191,12 +191,23 @@ python -m videoflow knowledge list / show 02 / check
 内部审核独立于用户 G01/G02：G01 目标必须是研究/创意目录产物，G02 目标必须是脚本目录产物；审核记录绑定目标文件 SHA-256，文件发生变化后旧 pass 自动失效。C 模式下不能用 `gate G01/G02 pass` 冒充用户确认；进入 S03 前必须有有效 G01 pass，进入 S05 及之后阶段前必须有有效 G02 pass；进入 G03 前还必须完成 S08。G03 仍使用原来的用户 gate。当前 CLI 提供的是审核记录与放行基础机制，返工内容和复检安排仍由 Agent 按阶段规程执行，尚未实现完整自动调度。
 
 
-生产适配器清单（默认 `adapters/registry.json`）：
-- `python -m videoflow adapter list`
-- `python -m videoflow adapter show <adapter_id>`
-- `python -m videoflow adapter add <manifest.json>`
-- `python -m videoflow adapter plan video_rendering render`
+生产适配器清单（默认 \`adapters/registry.json\`）：
+- \`python -m videoflow adapter list\`
+- \`python -m videoflow adapter show <adapter_id>\`
+- \`python -m videoflow adapter add <manifest.json>\`
+- \`python -m videoflow adapter plan video_rendering render\`
 
-适配器 manifest 示例见 `adapters/manifest.example.json`。manifest 必须声明 provider、capability、runtime 类型、operations 输入/输出 schema、费用确认要求和验证证据。适配器 Ready 必须与能力注册表中的 Ready provider 一致，且请求的 operation 也必须在能力注册表中被验证。可能产生费用的适配器必须声明 `requires_confirmation=true`。
+适配器 manifest 示例见 \`adapters/manifest.example.json\`。当前内置可选渲染后端清单为 \`adapters/video_engine.manifest.json\`。
 
-**adapter plan 只列出候选，不会调用任何 API、终端命令、浏览器或 Agent 工具。** 具体执行必须由当前平台提供的、已授权的工具/连接器完成，并记录真实结果；不要把候选计划当成任务已执行。
+**内置 video_engine 后端接入步骤：**
+1. 登记清单：\`python -m videoflow adapter add adapters/video_engine.manifest.json\`
+2. 执行真实最小渲染验证：\`python -m videoflow adapter verify builtin.video_engine\`
+3. 确认当前环境的 \`video_rendering\` 能力为 Ready，并通过 \`setup complete\` 将其纳入所选生产路线。
+4. 在项目内准备 job JSON，确保 job 引用的音频、图片、视频、输出和工作目录均位于项目目录内。
+5. 执行：\`python -m videoflow adapter run builtin.video_engine render --project <项目目录> --job <项目内job.json> --resume\`
+
+真实验证会临时生成短音频并导出一段测试 MP4，结束后清理临时文件；需要 Playwright、Chromium 和 FFmpeg。它不会调用付费模型。若验证失败，适配器不会被标记为 Ready。已有输出默认禁止覆盖；确需覆盖时先备份，再显式添加 \`--overwrite\`。
+
+适配器 Ready 必须与能力注册表中的 Ready provider 一致，且请求的 operation 也必须在能力注册表中被验证。执行还要求工作流已完成首次初始化，并且所选路线包含该能力。可能产生费用的适配器必须声明 \`requires_confirmation=true\`。
+
+**安全边界：** 自定义 manifest 只作为元数据，不会被动态 import 或当作 shell 命令执行。当前只有代码内显式 allow-list 的内置处理器可以运行；未知适配器即使在 manifest 中声明了 entrypoint，也会被拒绝。adapter plan 只列出候选，不执行外部调用。
