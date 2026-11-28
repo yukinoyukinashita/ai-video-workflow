@@ -196,6 +196,13 @@ class TestInternalReview(unittest.TestCase):
         self.assertIn("只有用户", err)
 
 
+    def test_review_cli_requires_registered_artifact_with_matching_stage(self):
+        code, _, err = run("review", "add", "G01", "03_Script/script_v01.md", "pass",
+                           "--project", str(self.project.root))
+        self.assertEqual(code, 2)
+        self.assertIn("产物阶段属于", err)
+
+
 class TestAdapterRegistry(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
