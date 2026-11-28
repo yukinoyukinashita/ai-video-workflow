@@ -620,9 +620,22 @@ def cmd_adapter(args):
         manifest = next((x for x in data["adapters"] if x["adapter_id"] == args.adapter_id), None)
         if manifest is None:
             raise VideoflowError(f"未登记适配器：{args.adapter_id}")
+        capability_path = Path(args.capability_file) if args.capability_file else REGISTRY_PATH
+        capability_data = load_registry(capability_path)
+        if not capability_data.get("initialized"):
+            raise VideoflowError("工作流尚未完成首次初始化；先验证能力并执行 setup complete。")
+        route_names = [
+            route.get("name") for route in capability_data.get("selected_production_routes", [])
+            if manifest["capability"] in route.get("required_capabilities", [])
+        ]
+        if not route_names:
+            raise VideoflowError(
+                f"当前没有已选择且包含 {manifest['capability']} 的生产路线；"
+                "请先用 setup complete 声明本路线的最低能力集。"
+            )
         candidates = plan_adapters(
             manifest["capability"], args.operation, adapter_path=registry_path,
-            capability_path=Path(args.capability_file) if args.capability_file else REGISTRY_PATH,
+            capability_path=capability_path,
         )
         if not any(x["adapter_id"] == args.adapter_id for x in candidates):
             raise VideoflowError("适配器未通过 Ready 能力/provider/operation 检查，拒绝执行。")
