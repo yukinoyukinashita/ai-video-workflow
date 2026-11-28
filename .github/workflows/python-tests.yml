@@ -1,0 +1,31 @@
+name: Python workflow tests
+
+on:
+  push:
+    branches:
+      - main
+      - feat/initialization-autopilot-adapters
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  unit-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run workflow state and CLI tests
+        run: python -m unittest discover -s tests -p "test_cli.py" -v
+      - name: Run capability and autopilot tests
+        run: python -m unittest discover -s tests -p "test_autopilot.py" -v
+      - name: Run production adapter safety tests
+        run: python -m unittest discover -s tests -p "test_builtin_adapters.py" -v
+      - name: Run narration tool tests
+        run: python -m unittest discover -s tests -p "test_tts_voice.py" -v
+      - name: Run TTS adapter tests
+        run: python -m unittest discover -s tests -p "test_tts_adapter.py" -v

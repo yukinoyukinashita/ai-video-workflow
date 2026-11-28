@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "initialized": false,
+  "updated_at": null,
+  "platform": {
+    "agent_host": null,
+    "workspace_access": "unknown",
+    "terminal_access": "unknown",
+    "network_access": "unknown"
+  },
+  "capabilities": [],
+  "selected_production_routes": [],
+  "notes": [
+    "This registry starts uninitialized by design.",
+    "Only mark a capability ready after a real verification test.",
+    "Never store API keys, OAuth tokens, passwords, or other secrets in this file."
+  ]
+}

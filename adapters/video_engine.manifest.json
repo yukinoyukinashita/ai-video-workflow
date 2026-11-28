@@ -1,0 +1,41 @@
+{
+  "adapter_id": "builtin.video_engine",
+  "provider": "video_engine",
+  "capability": "video_rendering",
+  "status": "pending",
+  "runtime": {
+    "kind": "local_command",
+    "entrypoint": "python -m video_engine"
+  },
+  "operations": {
+    "render": {
+      "input_schema": {
+        "job_path": "project-relative path to video_engine job JSON",
+        "resume": "boolean",
+        "overwrite": "boolean"
+      },
+      "output_schema": {
+        "status": "success|failed",
+        "outputs": "project-relative media artifact paths",
+        "render_report": "summary"
+      }
+    }
+  },
+  "cost": {
+    "may_incur_cost": false,
+    "requires_confirmation": false
+  },
+  "constraints": {
+    "execution": "local",
+    "requires_playwright": true,
+    "requires_chromium": true,
+    "requires_ffmpeg": true,
+    "network_required_for_render": false
+  },
+  "verification": {
+    "verified_at": null,
+    "method": null,
+    "notes": null
+  },
+  "notes": "Bundled optional backend. Register and run adapter verify builtin.video_engine before using. Never put credentials here."
+}

@@ -5,6 +5,7 @@
 """
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -29,6 +30,12 @@ from .store import (
     version_label,
     write_text,
 )
+
+
+from .capabilities import REGISTRY_PATH, capability_summary, load_registry, set_capability
+from .reviews import REVIEW_GATES, add_review, latest_review, load_reviews
+from .adapters import ADAPTER_REGISTRY_PATH, load_adapter_registry, plan_adapters, register_adapter
+from .builtin_adapters import execute_builtin_adapter, verify_edge_tts_adapter, verify_video_engine_adapter
 
 ROLES = ("Researcher", "Strategist", "Writer", "Director", "Producer", "Editor", "Critic", "Agent")
 
@@ -115,6 +122,17 @@ def cmd_stages(args):
 def cmd_enter(args):
     project, s = _open(args)
     sid = _stage_id(args.stage)
+    if s.get("production_mode") == "theme_autopilot":
+        if STAGE_INDEX[sid] >= STAGE_INDEX["S03"]:
+            _, problem = latest_review(project, "G01")
+            if problem:
+                raise VideoflowError(f"主题托管模式尚不能进入 {sid}：G01 Critic 内部审核未放行（{problem}）")
+        if STAGE_INDEX[sid] >= STAGE_INDEX["S05"]:
+            _, problem = latest_review(project, "G02")
+            if problem:
+                raise VideoflowError(f"主题托管模式尚不能进入 {sid}：G02 Critic 内部审核未放行（{problem}）")
+        if sid == "G03" and s["stages"]["S08"]["status"] != "done":
+            raise VideoflowError("主题托管模式进入 G03 前，必须先完成 S08 质量检测并记录结果。")
     st = s["stages"][sid]
     prev = s["current_stage"]
     first_visit = st["visits"] == 0
@@ -138,7 +156,11 @@ def cmd_enter(args):
 def cmd_done(args):
     project, s = _open(args)
     sid = _stage_id(args.stage)
-    if STAGE_BY_ID[sid].gate and s["gates"][sid]["decision"] != "pass":
+    if s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES:
+        review, problem = latest_review(project, sid)
+        if problem:
+            raise VideoflowError(f"{sid} 需要 Critic 内部审核放行：{problem}")
+    if STAGE_BY_ID[sid].gate and not (s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES) and s["gates"][sid]["decision"] != "pass":
         raise VideoflowError(
             f"{sid} 是人工闸门，只有用户能作出结论，不能用 done 标记完成。"
             f"请用 gate {sid} pass --comment \"<用户意见>\" 记录结论。")
@@ -191,6 +213,8 @@ def cmd_gate(args):
         raise VideoflowError(f"未知闸门：{args.gate}。可用闸门：{'、'.join(GATE_IDS)}")
     if args.decision not in GATE_DECISIONS:
         raise VideoflowError(f"闸门结论必须是：{'、'.join(GATE_DECISIONS)}")
+    if s.get("production_mode") == "theme_autopilot" and gid in REVIEW_GATES:
+        raise VideoflowError(f"{gid} 在主题托管模式中不是用户闸门；请使用 decision 记录 Agent 决策，再用 review add 记录 Critic 内部审核。")
     if not (args.comment or "").strip():
         raise VideoflowError("闸门结论必须附上用户的意见（--comment）")
     return_to = _stage_id(args.return_to) if args.return_to else None
@@ -264,9 +288,17 @@ def cmd_next(args):
 
 def cmd_mode(args):
     project, s = _open(args)
-    s["production_mode"] = args.text
-    _commit(project, s, "production_mode", note=args.text)
-    print(f"生产模式已记录：{args.text}")
+    raw = args.text.strip()
+    aliases = {
+        "a": "mode_a", "模式a": "mode_a", "mode_a": "mode_a",
+        "b": "mode_b", "模式b": "mode_b", "mode_b": "mode_b",
+        "c": "theme_autopilot", "模式c": "theme_autopilot",
+        "theme_autopilot": "theme_autopilot",
+    }
+    normalized = aliases.get(raw.lower().replace(" ", ""), raw)
+    s["production_mode"] = normalized
+    _commit(project, s, "production_mode", note=normalized)
+    print(f"生产模式已记录：{normalized}")
     return 0
 
 
@@ -390,6 +422,17 @@ def cmd_version_new(args):
 # ---------------- 查询与校验 ----------------
 
 
+def _workflow_integrity(project, state):
+    problems = project.integrity(state)
+    if state.get("production_mode") == "theme_autopilot":
+        for gate in REVIEW_GATES:
+            if state["stages"][gate]["status"] == "done":
+                record, problem = latest_review(project, gate)
+                if problem:
+                    problems.append(f"{gate} 已标记完成，但 Critic 放行无效：{problem}")
+    return problems
+
+
 def cmd_status(args):
     project, s = _open(args)
     if args.json:
@@ -398,7 +441,7 @@ def cmd_status(args):
     # 始终按状态文件现场生成，状态页文件缺失或过期时也能看到真实进度。
     sys.stdout.write(project.render_status(s) + "\n")
     if args.check:
-        problems = project.integrity(s)
+        problems = _workflow_integrity(project, s)
         print("\n".join(["校验结果：" + ("完好" if not problems else "发现问题")] +
                         [f"- {p}" for p in problems]))
     return 0
@@ -407,10 +450,10 @@ def cmd_status(args):
 def cmd_sync(args):
     """按状态文件和事件日志重新生成状态页，对齐计数。只修复记录，不改动任何创作文件。"""
     project, s = _open(args)
-    fixed = project.integrity(s)
+    fixed = _workflow_integrity(project, s)
     project.save(s)
     _commit(project, s, "sync", note="重新生成状态页并对齐记录")
-    remaining = project.integrity(s)
+    remaining = _workflow_integrity(project, s)
     print("已重新生成状态页。")
     if fixed:
         print("修复了：" + "；".join(fixed))
@@ -421,7 +464,7 @@ def cmd_sync(args):
 
 def cmd_check(args):
     project, s = _open(args)
-    problems = project.integrity(s)
+    problems = _workflow_integrity(project, s)
     if problems:
         print("发现问题：")
         for p in problems:
@@ -491,7 +534,12 @@ def cmd_brief(args):
         print(f"当前阶段：{sid} {st.title}")
         print(f"阶段规程：{st.spec or '（尚未编写）'}")
         print(f"产物目录：{st.directory}    主要产物：{st.main_output}")
-        if st.gate:
+        if st.gate and s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES:
+            record, problem = latest_review(project, sid)
+            print("注意：主题托管模式由 Critic 内部审核放行，不代表用户通过。")
+            print(f"内部审核：{record['decision'] if record else '尚无记录'}"
+                  + (f"（{problem}）" if problem else ""))
+        elif st.gate:
             print("注意：这是人工闸门，只有用户能作出结论。")
     else:
         print("当前阶段：未开始（用 stages 看地图，用 enter 进入任意阶段）")
@@ -508,6 +556,228 @@ def cmd_brief(args):
         print("最近事件：")
         for e in recent:
             print(f"  {e['time'][11:19]} {describe_event(e)}")
+    return 0
+
+
+
+def cmd_capability(args):
+    path = Path(args.file) if args.file else REGISTRY_PATH
+    if args.action == "list":
+        data = load_registry(path)
+        print(f"初始化状态：{'已登记能力' if data['initialized'] else '未完成'}")
+        counts = capability_summary(data)
+        print("能力统计：" + " / ".join(f"{k}={v}" for k, v in counts.items()))
+        for item in data["capabilities"]:
+            print(f"- {item['id']}\t{item['status']}\t{item.get('provider') or 'provider 未指定'}")
+        return 0
+    if args.action == "show":
+        data = load_registry(path)
+        item = next((x for x in data["capabilities"] if x["id"] == args.id), None)
+        if item is None:
+            raise VideoflowError(f"未登记能力：{args.id}")
+        print(dump(item))
+        return 0
+    item, data = set_capability(
+        args.id, args.status, provider=args.provider, interfaces=args.interface,
+        verification_method=args.verification_method,
+        verification_note=args.verification_note, path=path,
+    )
+    print(f"能力 {item['id']} 已登记为 {item['status']}。")
+    print(f"注册表：{path}")
+    return 0
+
+
+
+def cmd_adapter(args):
+    registry_path = Path(args.registry) if args.registry else ADAPTER_REGISTRY_PATH
+    if args.action == "list":
+        data = load_adapter_registry(registry_path)
+        if not data["adapters"]:
+            print("尚未登记任何生产适配器。")
+            return 0
+        for item in data["adapters"]:
+            ops = ", ".join(item["operations"])
+            print(f"- {item['adapter_id']}\t{item['capability']}\t{item['provider']}\t{item['status']}\t[{ops}]")
+        return 0
+    if args.action == "show":
+        data = load_adapter_registry(registry_path)
+        item = next((x for x in data["adapters"] if x["adapter_id"] == args.adapter_id), None)
+        if item is None:
+            raise VideoflowError(f"未登记适配器：{args.adapter_id}")
+        print(dump(item))
+        return 0
+    if args.action == "verify":
+        capability_path = Path(args.capability_file) if args.capability_file else REGISTRY_PATH
+        if args.adapter_id == "builtin.video_engine":
+            evidence = verify_video_engine_adapter(registry_path, capability_path)
+            print("video_engine 真实渲染验证通过，适配器和 video_rendering 能力已标记 Ready。")
+        elif args.adapter_id == "builtin.edge_tts":
+            evidence = verify_edge_tts_adapter(registry_path, capability_path)
+            print("edge-tts 真实网络合成验证通过，适配器和 text_to_speech 能力已标记 Ready。")
+        else:
+            raise VideoflowError(f"当前不支持验证该内置适配器：{args.adapter_id}")
+        print(dump(evidence))
+        return 0
+    if args.action == "run":
+        data = load_adapter_registry(registry_path)
+        manifest = next((x for x in data["adapters"] if x["adapter_id"] == args.adapter_id), None)
+        if manifest is None:
+            raise VideoflowError(f"未登记适配器：{args.adapter_id}")
+        capability_path = Path(args.capability_file) if args.capability_file else REGISTRY_PATH
+        capability_data = load_registry(capability_path)
+        if not capability_data.get("initialized"):
+            raise VideoflowError("工作流尚未完成首次初始化；先验证能力并执行 setup complete。")
+        route_names = [
+            route.get("name") for route in capability_data.get("selected_production_routes", [])
+            if manifest["capability"] in route.get("required_capabilities", [])
+        ]
+        if not route_names:
+            raise VideoflowError(
+                f"当前没有已选择且包含 {manifest['capability']} 的生产路线；"
+                "请先用 setup complete 声明本路线的最低能力集。"
+            )
+        candidates = plan_adapters(
+            manifest["capability"], args.operation, adapter_path=registry_path,
+            capability_path=capability_path,
+        )
+        if not any(x["adapter_id"] == args.adapter_id for x in candidates):
+            raise VideoflowError("适配器未通过 Ready 能力/provider/operation 检查，拒绝执行。")
+        result = execute_builtin_adapter(
+            args.adapter_id, args.operation, args.project, args.job,
+            resume=args.resume, overwrite=args.overwrite,
+        )
+        print(dump(result))
+        return 0
+    if args.action == "add":
+        manifest_path = Path(args.manifest)
+        try:
+            item = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise VideoflowError(f"适配器清单无法读取：{manifest_path}（{exc}）") from None
+        register_adapter(item, registry_path)
+        print(f"适配器已登记：{item['adapter_id']}（{item['capability']} / {item['provider']}）")
+        print("注意：登记不代表执行环境已验证；只有 Ready 且匹配能力注册表的适配器才会进入候选计划。")
+        return 0
+    candidates = plan_adapters(args.capability, args.operation,
+                               adapter_path=registry_path,
+                               capability_path=args.capability_file)
+    if not candidates:
+        print(f"没有已验证且匹配的适配器：{args.capability}.{args.operation}")
+        return 1
+    print(f"可用适配器候选：{args.capability}.{args.operation}")
+    for candidate in candidates:
+        print(dump(candidate))
+        if candidate["requires_user_confirmation"]:
+            print("调用前必须向用户展示费用/授权信息并取得明确确认。")
+    print("本命令只生成候选计划，不会执行适配器或调用外部服务。")
+    return 0
+
+
+def cmd_setup(args):
+    path = Path(args.file) if args.file else REGISTRY_PATH
+    data = load_registry(path)
+    if args.action == "complete":
+        if not args.route or not args.require:
+            raise VideoflowError("完成初始化必须提供 --route 和至少一个 --require capability_id")
+        by_id = {item["id"]: item for item in data["capabilities"]}
+        missing = [cid for cid in args.require if cid not in by_id or by_id[cid]["status"] != "ready"]
+        if missing:
+            raise VideoflowError("所选路线仍缺少 Ready 能力：" + ", ".join(missing))
+        data["selected_production_routes"] = [x for x in data.get("selected_production_routes", [])
+                                                if x.get("name") != args.route]
+        data["selected_production_routes"].append({"name": args.route, "required_capabilities": args.require,
+                                                    "configured_at": now()})
+        data["initialized"] = True
+        from .capabilities import save_registry
+        save_registry(data, path)
+        print(f"工作流初始化完成，路线：{args.route}")
+        print("最低能力集：" + ", ".join(args.require))
+        return 0
+    counts = capability_summary(data)
+    print(f"工作流初始化：{'已有 Ready 能力' if data['initialized'] else '尚未完成能力验证'}")
+    print(f"能力数量：{len(data['capabilities'])}")
+    for status, count in counts.items():
+        print(f"  {status}: {count}")
+    if not data["capabilities"]:
+        print("尚未登记任何能力。根据当前平台逐项执行 capability set；不要预先假设工具可用。")
+    if getattr(args, "route", None):
+        ready = [x["id"] for x in data["capabilities"] if x["status"] == "ready"]
+        print(f"指定路线：{args.route}")
+        print("Ready 能力：" + (", ".join(ready) if ready else "无"))
+    print("注意：此命令只检查注册数据，不会自动探测平台或调用外部服务。")
+    return 0
+
+
+def cmd_review(args):
+    project, state = _open(args)
+    gate = args.gate.upper()
+    if state.get("production_mode") != "theme_autopilot":
+        raise VideoflowError("Critic 内部审核命令当前仅用于 theme_autopilot；模式 A/B 请使用原有人工闸门。")
+    rel = project.rel(args.artifact)
+    artifact_record = state["artifacts"].get(rel)
+    if not artifact_record:
+        raise VideoflowError(f"审核前必须先登记产物：{rel}（使用 artifact add --stage ...）")
+    allowed_stages = ("S01", "S02", "G01") if gate == "G01" else ("S04",)
+    if artifact_record.get("stage") not in allowed_stages:
+        raise VideoflowError(f"{gate} 审核要求产物阶段属于：{', '.join(allowed_stages)}；当前登记为 {artifact_record.get('stage')}")
+    record = add_review(project, gate, rel, args.decision, args.reviewer,
+                        issues=args.issue, note=args.note)
+    stage = state["stages"][gate]
+    state["current_stage"] = gate
+    stage["visits"] += 1
+    stage["entered_at"] = record["reviewed_at"]
+    if args.decision == "pass":
+        stage["status"] = "done"
+        stage["done_at"] = record["reviewed_at"]
+        stage["done_count"] += 1
+        stage["task"] = None
+    else:
+        stage["status"] = "rework" if args.decision == "fail" else "waiting_user"
+        stage["task"] = "Critic 内部审核未放行：" + (args.note or "；".join(record["issues"]) or "需补充信息")
+    _commit(project, state, "internal_review", stage=gate, decision=args.decision,
+            artifact=record["artifact"], artifact_sha256=record["artifact_sha256"],
+            reviewer=record["reviewer"], revision_round=record["revision_round"],
+            issues=record["issues"], note=record["note"])
+    print(f"Critic 内部审核 {gate}：{args.decision}，目标 {record['artifact']}。")
+    print(f"产物 SHA-256：{record['artifact_sha256']}")
+    if record["issues"]:
+        for issue in record["issues"]:
+            print(f"- {issue}")
+    if args.decision != "pass":
+        print("当前版本未放行；修订产物后必须重新提交审核。")
+    return 0
+
+
+def cmd_review_status(args):
+    project, state = _open(args)
+    gates = [args.gate.upper()] if args.gate else list(REVIEW_GATES)
+    for gate in gates:
+        record, problem = latest_review(project, gate)
+        if record is None:
+            print(f"{gate}: {problem}")
+            continue
+        print(f"{gate}: {record['decision']} | {record['artifact']} | {record['reviewed_at']}")
+        print(f"  reviewer={record['reviewer']} revision_round={record['revision_round']}")
+        if problem:
+            print(f"  状态：{problem}")
+        for issue in record["issues"]:
+            print(f"  - {issue}")
+    return 0
+
+
+def cmd_decision(args):
+    project, state = _open(args)
+    gate = args.gate.upper()
+    if gate not in REVIEW_GATES:
+        raise VideoflowError(f"主题托管模式的 Agent 决策只支持：{', '.join(REVIEW_GATES)}")
+    if state.get("production_mode") != "theme_autopilot":
+        raise VideoflowError("agent decision 仅用于 theme_autopilot 模式；请先用 mode theme_autopilot")
+    if not args.reason.strip():
+        raise VideoflowError("Agent 决策必须记录理由（--reason）")
+    payload = {"gate": gate, "decision": "agent_decision", "summary": args.summary,
+               "reason": args.reason, "decided_at": now()}
+    _commit(project, state, "agent_decision", **payload)
+    print(f"{gate} 已记录 Agent 决策（不是用户通过）：{args.summary}")
     return 0
 
 
@@ -532,6 +802,102 @@ def build_parser():
     c.add_argument("--type", help="视频类型，例如 02 或“科普知识与教育类”")
     c.add_argument("--network", default="unknown", help="网络模式：domestic / international / both / unknown")
     c.set_defaults(func=cmd_init)
+
+
+
+    ad = sub.add_parser("adapter", help="登记和规划平台无关的生产适配器（不执行外部调用）")
+    ada = ad.add_subparsers(dest="action", required=True)
+    c = ada.add_parser("list", help="列出适配器")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("show", help="查看适配器清单")
+    c.add_argument("adapter_id")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("add", help="登记 JSON 适配器清单")
+    c.add_argument("manifest", help="适配器 manifest JSON 文件")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("plan", help="根据 Ready 能力和适配器清单生成调用候选")
+    c.add_argument("capability")
+    c.add_argument("operation")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
+
+    c = ada.add_parser("verify", help="对内置 video_engine/edge-tts 执行真实能力验证")
+    c.add_argument("adapter_id", choices=["builtin.video_engine", "builtin.edge_tts"])
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
+
+    c = ada.add_parser("run", help="执行已验证的内置适配器")
+    c.add_argument("adapter_id")
+    c.add_argument("operation")
+    c.add_argument("--project", required=True, help="videoflow 项目目录")
+    c.add_argument("--job", required=True, help="项目内适配器 job JSON 路径")
+    c.add_argument("--resume", action="store_true", help="按渲染报告续跑")
+    c.add_argument("--overwrite", action="store_true", help="允许覆盖已存在的输出文件")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
+
+    cap = sub.add_parser("capability", help="查看或登记工作流安装级能力（不执行外部服务调用）")
+    ca = cap.add_subparsers(dest="action", required=True)
+    c = ca.add_parser("list", help="列出能力及状态")
+    c.add_argument("--file", help="能力注册表路径（默认 capabilities/registry.json）")
+    c.set_defaults(func=cmd_capability)
+    c = ca.add_parser("show", help="查看一项能力")
+    c.add_argument("id")
+    c.add_argument("--file", help="能力注册表路径")
+    c.set_defaults(func=cmd_capability)
+    c = ca.add_parser("set", help="登记能力状态；Ready 必须附真实验证记录")
+    c.add_argument("id")
+    c.add_argument("status", choices=["pending", "ready", "unavailable", "degraded"])
+    c.add_argument("--provider")
+    c.add_argument("--interface", action="append", default=[])
+    c.add_argument("--verification-method")
+    c.add_argument("--verification-note")
+    c.add_argument("--file", help="能力注册表路径")
+    c.set_defaults(func=cmd_capability)
+
+    c = sub.add_parser("setup", help="检查或完成首次安装初始化（不自动探测）")
+    c.add_argument("--file", help="能力注册表路径")
+    sa = c.add_subparsers(dest="action")
+    check = sa.add_parser("status", help="查看当前初始化状态")
+    check.add_argument("--route", help="仅展示用户选择的路线")
+    check.set_defaults(func=cmd_setup)
+    complete = sa.add_parser("complete", help="在最低能力集均已验证后完成初始化")
+    complete.add_argument("--route", required=True, help="用户选择的生产路线名称")
+    complete.add_argument("--require", action="append", required=True, help="该路线必需且已验证的能力 ID，可重复")
+    complete.set_defaults(func=cmd_setup)
+    c.set_defaults(func=cmd_setup, action="status")
+
+    rev = sub.add_parser("review", help="Critic 内部审核（与用户 G01/G02 闸门分离）")
+    ra = rev.add_subparsers(dest="action", required=True)
+    c = ra.add_parser("add", help="对产物当前版本记录内部审核")
+    c.add_argument("gate", choices=["G01", "G02"])
+    c.add_argument("artifact")
+    c.add_argument("decision", choices=["pass", "fail", "blocked"])
+    c.add_argument("--reviewer", default="Critic")
+    c.add_argument("--issue", action="append", default=[])
+    c.add_argument("--note")
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_review)
+    c = ra.add_parser("status", help="查看当前有效的内部审核")
+    c.add_argument("gate", nargs="?", choices=["G01", "G02"])
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_review_status)
+
+    c = sub.add_parser("decision", help="记录主题托管模式的 Agent 决策（不是用户通过）")
+    c.add_argument("gate", choices=["G01", "G02"])
+    c.add_argument("summary")
+    c.add_argument("--reason", required=True)
+    c.add_argument("--root", default=str(default_projects_root()))
+    c.add_argument("--project")
+    c.set_defaults(func=cmd_decision)
 
     sub.add_parser("list", parents=[common], help="列出所有项目").set_defaults(func=cmd_list)
     sub.add_parser("stages", help="列出阶段目录（地图）").set_defaults(func=cmd_stages)

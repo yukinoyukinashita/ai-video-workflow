@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+<title id="title">AI Video Workflow</title><desc id="desc">A platform-neutral agent workflow from research to finished video.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10172d"/><stop offset=".55" stop-color="#202c52"/><stop offset="1" stop-color="#3c2764"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#73d5d0"/><stop offset="1" stop-color="#b9a1ff"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="1200" height="380" rx="28" fill="url(#bg)"/>
+<circle cx="1030" cy="72" r="130" fill="#9a7cff" opacity=".18" filter="url(#glow)"/>
+<circle cx="930" cy="310" r="120" fill="#5ad4ca" opacity=".12" filter="url(#glow)"/>
+<g opacity=".14" stroke="#cbd5ff"><path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200"/><path d="M120 0V380M240 0V380M360 0V380M480 0V380M600 0V380M720 0V380M840 0V380M960 0V380M1080 0V380"/></g>
+<text x="76" y="82" fill="#a9b8e8" font-family="Inter,Arial,sans-serif" font-size="17" letter-spacing="4">OPEN WORKFLOW · AGENT-NATIVE · MODULAR</text>
+<text x="72" y="160" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="58" font-weight="750">AI Video Workflow</text>
+<text x="76" y="204" fill="#d7def6" font-family="Inter,Arial,sans-serif" font-size="22">From a topic to a reviewed video — with traceable decisions.</text>
+<g transform="translate(76 270)" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600">
+  <rect width="164" height="48" rx="12" fill="#ffffff" opacity=".1" stroke="#7bd9d2"/><text x="82" y="30" fill="#eaffff" text-anchor="middle">RESEARCH</text>
+  <path d="M174 24h28m-8 -7 8 7-8 7" stroke="url(#accent)" stroke-width="2.5" fill="none"/>
+  <rect x="214" width="164" height="48" rx="12" fill="#ffffff" opacity=".1" stroke="#8fc9ec"/><text x="296" y="30" fill="#eaf5ff" text-anchor="middle">STORY</text>
+  <path d="M388 24h28m-8 -7 8 7-8 7" stroke="url(#accent)" stroke-width="2.5" fill="none"/>
+  <rect x="428" width="164" height="48" rx="12" fill="#ffffff" opacity=".1" stroke="#a9b4ff"/><text x="510" y="30" fill="#f2f1ff" text-anchor="middle">DIRECT</text>
+  <path d="M602 24h28m-8 -7 8 7-8 7" stroke="url(#accent)" stroke-width="2.5" fill="none"/>
+  <rect x="642" width="164" height="48" rx="12" fill="#ffffff" opacity=".1" stroke="#bca1ff"/><text x="724" y="30" fill="#f7f0ff" text-anchor="middle">PRODUCE</text>
+  <path d="M816 24h28m-8 -7 8 7-8 7" stroke="url(#accent)" stroke-width="2.5" fill="none"/>
+  <rect x="856" width="164" height="48" rx="12" fill="#ffffff" opacity=".1" stroke="#d0b0ff"/><text x="938" y="30" fill="#fff3ff" text-anchor="middle">REVIEW</text>
+</g>
+<text x="1120" y="354" fill="#aeb9dc" font-family="Inter,Arial,sans-serif" font-size="12" text-anchor="end">DESIGNED TO ADAPT TO YOUR TOOLS</text>
+</svg>

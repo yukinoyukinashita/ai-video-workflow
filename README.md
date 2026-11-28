@@ -1,103 +1,268 @@
-# AI 视频生产工作流
+<div align="center">
 
-一套跑在 Agent 对话里的视频生产工作流：从选题到成片，拆成 10 个阶段、7 个角色、5 个能力引擎，配一个只记录不拦截的状态引擎和一条能出片的工具链。
+<img src="docs/assets/hero.svg" alt="AI Video Workflow" width="100%"/>
 
-它不是又一个"一键生视频"的壳子。它解决的是**长视频做不完**的问题：8 分钟的片子要查资料、定稿、分镜、配音、剪辑、校对，中间任何一步断了就得从头再来。这套东西把"做到哪了、下一步该干什么、哪些东西已经确认过"记在文件里，换一个对话、换一天继续做，也能接着往下走。
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-5b8f6b.svg)](LICENSE)
+[![CI](https://github.com/yukinoyukinashita/ai-video-workflow/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/yukinoyukinashita/ai-video-workflow/actions/workflows/python-tests.yml)
+[![Platform](https://img.shields.io/badge/Agent-platform%20neutral-7868c8)](#设计原则)
 
-## 目录
+**一个以 Agent 为执行者、以工作流为骨架的模块化 AI 视频生产系统。**
 
-| 路径 | 是什么 |
-| --- | --- |
-| `docs/` | 需求记录、技术方案、工具清单、测试报告 |
-| `specs/` | 阶段规程 S00–S08 与三个人工闸门 G01–G03、素材台账规则 |
-| `roles/` | 7 个角色的职责与输出要求 |
-| `engines/` | 5 个能力引擎（Hook / Knowledge / Emotion / Visual / Quality）的配置 |
-| `types/` | 10 种视频类型的创作档案 |
-| `videoflow/` | 状态引擎 CLI（只记录、不拦截，支持中断恢复） |
-| `video_engine/` | HTML 模板渲染模块（提取自 Pixelle-Video，Apache-2.0） |
-| `tools/` | 配音、逐帧绘制、装配、字幕、封面、交付包等生产脚本 |
-| `tests/` | 单元测试（状态引擎、知识层、渲染、保真度） |
-| `VideoProjects/` | 真实项目案例（只保留文本产物，成片与素材不入库） |
-| `.workbuddy/skills/video-workflow/` | 编排层入口：把整套流程交给 Agent 执行的那份指令 |
+从一个主题出发，组织研究、创意、脚本、导演、素材、配音、剪辑与质检；
+不绑定单一 Agent 平台，也不假设安装者已经拥有所有视频生成工具。
+
+[快速开始](#快速开始) · [架构设计](#架构设计) · [功能与边界](#功能与边界) · [开发文档](#开发文档) · [下载项目](#下载与安装)
+
+</div>
+
+---
+
+## 为什么做这个项目？
+
+AI 视频工具越来越多，但真正完成一部视频，远不止“输入提示词、点击生成”。
+
+一个完整项目通常要经历资料核查、创意选择、脚本打磨、视觉设计、镜头规划、素材生成、旁白、字幕、剪辑和交付。任务跨越多个 Agent 对话、工具和工作日时，常见问题是：
+
+- 上一轮做到了哪里，下一轮很难准确接上；
+- 研究结论、用户确认、脚本版本和素材来源散落在不同文件；
+- 不同平台的能力并不相同，工作流却经常假设工具已经存在；
+- 生成工具能产出文件，却不一定能进入可追踪、可复核的制作流程；
+- 质量检查写在流程里，却没有和阶段放行、产物版本真正关联。
+
+**AI Video Workflow 想解决的不是“再造一个视频生成器”，而是把复杂的视频创作变成一套可持续、可检查、可迁移的 Agent 工作流程。**
+
+## 核心思路
+
+> 工作流核心定义“应该怎样完成一部视频”；安装者的环境决定“具体由哪些工具来完成”。
+
+项目分为三层：
+
+<img src="docs/assets/architecture.svg" alt="AI Video Workflow three-layer architecture" width="100%"/>
+
+1. **通用工作流核心**：阶段规程、角色职责、创作引擎、项目状态、产物记录与质量审核。
+2. **平台与工具适配层**：能力注册、适配器清单、真实验证、调用路由和权限边界。
+3. **视频生产执行层**：由用户环境提供图片/视频生成、素材检索、TTS、ASR、渲染、剪辑等具体能力。
+
+因此，项目不会强迫每位使用者安装同一套模型或剪辑器。某个能力未配置或未通过验证时，它就保持 Pending/Unavailable，而不是被假定为可用。
+
+## 功能与边界
+
+| 模块 | 当前内容 | 实际状态 |
+|---|---|---|
+| 创作流程 | 10 个阶段节点（含可选渲染阶段）与 3 个人工闸门 | 规程已建立 |
+| 专业角色 | Researcher、Strategist、Writer、Director、Producer、Editor、Critic | 7 份职责档案；由宿主 Agent 按职责切换，不宣称是 7 个独立进程 |
+| 创作引擎 | Hook、Knowledge、Emotion、Visual、Quality | 5 份能力配置 |
+| 视频类型 | 10 类创作档案 | 已有档案；部分类型仍需继续完善 |
+| 项目状态 | 阶段记录、版本、等待事项、产物登记、断点恢复 | CLI 基础机制已实现 |
+| 主题托管模式 C | 用户只给主题，Agent 自主做创作决策，Critic 内部审核，用户最终验收 | 阶段闸门机制部分实现；完整自动编排仍在开发 |
+| 生产适配器 | 本地模板渲染、Edge TTS | 2 个内置后端可执行 |
+| 自动化测试 | Windows CI 单元测试 | 当前记录 79 项通过 |
+
+### 已有生产能力
+
+- **本地视频渲染**：可选的 `builtin.video_engine`，基于 HTML 模板与浏览器渲染；不是工作流核心的强制依赖。
+- **旁白合成**：`builtin.edge_tts` 复用项目现有 `tools/tts_voice.py`，支持分段音频、词级时间戳、断点续跑与显式覆盖保护。
+- **视频装配**：`tools/assemble.py` 负责拼接、混音、字幕和导出，优先使用系统 FFmpeg，必要时复用 `imageio-ffmpeg`。
+- **项目记录**：脚本、分镜、研究资料、素材台账和质量报告按项目目录归档。
+
+### 重要的能力边界
+
+目前还没有实现跨 Agent 平台的自动工具发现，也没有把所有第三方视频/图片生成服务接成统一的异步任务协议。主题托管模式 C 已有关键质量闸门，但从主题到成片的无人值守自动编排、自动返工分派与复检仍未完成。
+
+适配器的 `verify` 测试必须在使用者自己的环境中主动运行。CI 中的适配器单元测试会 mock 外部服务，不代表在线服务或本地浏览器渲染已在所有机器上真实验证。
+
+## 项目案例：从研究到成片
+
+仓库保留了两个真实项目的文本过程文件。其一是 Transformer 科普视频案例，记录了：
+
+<div align="center">
+
+| 成片时长 | 镜头数量 | 字幕条目 |
+|:---:|:---:|:---:|
+| **7 分 55 秒** | **62** | **230** |
+
+</div>
+
+案例使用 Python 逐帧绘制画面，未使用外部视频素材，也没有产生视频生成费用。仓库保存了研究资料、脚本、分镜、镜头数据、字幕与交付说明；**成片和媒体素材不包含在 Git 仓库中**。这些数字描述的是该案例，不是所有项目都能达到的固定产能或质量承诺。
+
+## 自动化测试
+
+<img src="docs/assets/test-results.svg" alt="79 automated tests passed" width="100%"/>
+
+[查看 GitHub Actions 测试记录](https://github.com/yukinoyukinashita/ai-video-workflow/actions/workflows/python-tests.yml)
+
+测试通过只说明对应自动化用例通过。外部服务连通性、Playwright/Chromium/FFmpeg 的真实渲染验证，以及跨平台端到端制作，仍需在目标环境中单独检查。
 
 ## 快速开始
 
-环境：Python 3.11+、FFmpeg。Windows 下脚本路径写作 `.venv/Scripts/python.exe`，macOS / Linux 换成 `.venv/bin/python`。
+### 1. 获取代码
+
+**Git 克隆（推荐，方便更新）：**
 
 ```bash
-# 1. 装依赖
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-
-# 2. 新建一个视频项目（按策划的 00_Project … 09_Final 建目录）
-.venv/Scripts/python.exe -m videoflow init "我的片子" --type 02 --network domestic
-
-# 3. 随时看自己走到哪了
-.venv/Scripts/python.exe -m videoflow brief
-.venv/Scripts/python.exe -m videoflow status
+git clone https://github.com/yukinoyukinashita/ai-video-workflow.git
+cd ai-video-workflow
 ```
 
-`brief` 是中断恢复时第一个该敲的命令：一页纸给出当前阶段、该读哪份规程、还欠用户什么确认、下一步计划。
+**直接下载 ZIP：**
 
-## 常用命令
+[下载 main 分支源码 ZIP](https://github.com/yukinoyukinashita/ai-video-workflow/archive/refs/heads/main.zip)
 
-| 命令 | 作用 |
-| --- | --- |
-| `videoflow stages` | 列出阶段地图（10 步 + 3 个闸门） |
-| `videoflow enter <阶段>` | 进入、重入，或退回之前的阶段 |
-| `videoflow done <阶段>` | 标记完成 |
-| `videoflow gate <G01>` | 记录人工闸门的结论 |
-| `videoflow artifact add` | 登记产物（文件、版本、说明） |
-| `videoflow check` | 校验项目完整性（产物是否还在、记录是否对得上） |
-| `videoflow knowledge` | 校验类型 / 引擎 / 角色三套知识层 |
+也可以在 GitHub 仓库页面点击 **Code → Download ZIP**。源码包包含工作流代码、规程、角色、引擎配置和文本案例；不会包含成片、媒体素材或本地虚拟环境。
 
-## 生产工具链
+### 2. 安装 Python 依赖
+
+需要 Python 3.11 或更高版本。
+
+**Windows PowerShell：**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**macOS / Linux：**
 
 ```bash
-# 配音：分段合成旁白，同时拿到词级时间戳（字幕和镜头对齐都靠它）
-.venv/Scripts/python.exe tools/tts_voice.py --project "我的片子"
-
-# 分镜数据 -> 可读的分镜表与镜头清单
-.venv/Scripts/python.exe tools/make_storyboard.py --project "我的片子"
-
-# 逐镜渲染（PIL 逐帧绘制 -> ffmpeg 编码）
-.venv/Scripts/python.exe -m tools.render.run --project "我的片子" --shots SH01 SH02
-
-# 装配：拼接 -> 混音 -> 硬字幕 -> 导出带字幕版与无字幕母版
-.venv/Scripts/python.exe tools/assemble.py --project "我的片子"
-
-# 交付包：SRT、母版、封面、素材台账、交付说明
-.venv/Scripts/python.exe tools/export_delivery.py v01
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-`tools/bin/` 下的 ffmpeg / ffprobe 未入库（体积原因）。可以从 `imageio-ffmpeg` 取 ffmpeg，或直接用系统安装的版本，脚本支持自行指定路径。
+如果使用本地 `video_engine`，还需要安装 Playwright Chromium：
 
-## 一个真实案例
+```bash
+python -m playwright install chromium
+```
 
-`VideoProjects/Project_002_Transformer架构的原理与应用/` 是完整跑通的一部片子：7 分 55 秒、62 个镜头、230 条字幕，画面全部由 Python 逐帧绘制，零外部素材、零生成费用。目录里保留了脚本定稿、分镜数据、镜头清单、研究资料与素材台账——可以照着它看一遍每个阶段实际产出什么。
+FFmpeg 优先使用系统 PATH 中的版本；如果未安装，部分工具可使用依赖提供的 FFmpeg。需要 ASS 字幕滤镜时，建议安装包含 libass 的完整 FFmpeg。
 
-成片本身没有入库，`delivery_notes.md` 里写了它在原机器上的位置和参数。
+### 3. 检查工作流与能力
 
-## 几条设计原则
+```bash
+python -m videoflow --help
+python -m videoflow setup status
+python -m videoflow capability list
+python -m videoflow adapter list
+python -m videoflow knowledge check
+```
 
-- **状态引擎只记录，不拦截。** 工作流是地图和记录本，不是轨道。允许跳阶段、允许退回去重做。
-- **硬停点只有五个**：人工闸门、可能产生费用、素材授权不明、要改动用户已确认的内容、Agent 判断自己无法可靠完成。
-- **草稿必须标"待确认"。** 缺失的类型规范、引擎权重可以草拟，但不能当成正式规则往下走。
-- **不虚构。** 未实现、未验证的能力不写成"已完成"；测试没跑就是没跑。
+首次使用时，先阅读 [首次安装初始化与能力注册规范](docs/首次安装初始化与能力注册规范.md)。CLI 提供能力登记和初始化状态管理，但**当前不会自动发现宿主 Agent 的所有工具或自动完成账号授权**。使用者应按实际平台登记并验证所需能力。
 
-## 已知限制
+### 4. 创建第一个项目
 
-- 配音默认走 `edge-tts`（免费），中文句子里夹的英文单词尾音容易被吃掉（例如 `token` 只念出 0.4 秒）。换大模型级 TTS 可以解决，但需要第三方额度，本项目暂未接入。
-- `tools/build_video.py` 是第一个项目专用的历史装配脚本，路径与段落硬编码，不要当成通用引擎用。新项目走 `video_engine` 与 `tools/assemble.py`。
-- 字幕按原文标点断句、用词级时间戳对齐，不切断英文单词；换配音会导致全部镜头时长重排，需要重新装配。
-- `VideoProjects/` 里的媒体文件被 `.gitignore` 排除，克隆下来只有文本。
+```bash
+python -m videoflow init "我的第一个视频" --type 02 --network unknown
+python -m videoflow list
+python -m videoflow brief --project "我的第一个视频"
+python -m videoflow status --project "我的第一个视频" --check
+```
 
-## 许可证
+`brief` 是恢复项目时最有用的入口：它会汇总当前阶段、规程、待确认事项和下一步计划。
 
-本项目以 [Apache License 2.0](LICENSE) 发布，可自由使用、修改、分发与商用，保留版权与许可声明即可。
+### 5. 选择生产路线并验证后端
 
-`video_engine/` 提取自开源项目 [Pixelle-Video](https://github.com/ATH-MaaS/Pixelle-Video)（Copyright (C) 2025 AIDC-AI，Apache-2.0），其 `LICENSE` 与 `NOTICE` 原样保留在子目录内，修改过的文件在文件头注明了改动。详见根目录 `NOTICE`。
+项目不要求所有人都启用全部能力。按自己实际使用的工具选择路线，只有通过真实验证的能力才能登记为 Ready。
 
-## 素材与内容
+例如，启用 Edge TTS 旁白：
 
-仓库内的文字、脚本、分镜、研究资料由本项目作者撰写。案例片中引用的第三方数据、产品名称、价格均标注了来源与核查状态，转载成片前请自行复核时效与授权。仓库不包含任何第三方视频、音乐、图片素材。
+```bash
+python -m videoflow adapter add adapters/edge_tts.manifest.json
+# 主动向在线服务发送短测试文本；成功后才登记 Ready
+python -m videoflow adapter verify builtin.edge_tts
+python -m videoflow setup complete --route narration --require text_to_speech
+```
+
+然后在项目目录创建 `tts_job.json`：
+
+```json
+{
+  "script": "03_Script/script_final.md",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+0%",
+  "only": [1, 2]
+}
+```
+
+执行旁白合成：
+
+```bash
+python -m videoflow adapter run builtin.edge_tts synthesize --project "VideoProjects/我的第一个视频" --job "tts_job.json" --resume
+```
+
+启用本地渲染后端：
+
+```bash
+python -m videoflow adapter add adapters/video_engine.manifest.json
+python -m videoflow adapter verify builtin.video_engine
+```
+
+它会在临时目录真实导出一段测试 MP4。只有成功后才能将 `video_rendering` 纳入所选路线。详细说明见 [视频生产适配层规范](docs/视频生产适配层规范.md)。
+
+> **费用与授权：** 任何可能产生费用的第三方服务都应在调用前由用户确认。Edge TTS 依赖在线服务，使用者仍需自行遵守服务条款并确认音色使用条件。不要把 API Key、OAuth Token 或密码写入仓库、项目日志或普通 JSON 文件。
+
+## 工作流目录
+
+| 路径 | 内容 |
+|---|---|
+| `specs/` | S00–S08、可选 S06R、G01–G03 阶段规程 |
+| `roles/` | 7 个专业职责档案 |
+| `engines/` | 5 个创作能力引擎配置 |
+| `types/` | 10 类视频创作档案 |
+| `videoflow/` | 状态、能力、审核与适配器 CLI |
+| `adapters/` | 内置适配器清单与注册表 |
+| `capabilities/` | 安装级能力注册表 |
+| `video_engine/` | 可选 HTML 模板渲染后端 |
+| `tools/` | 旁白、装配及历史生产工具 |
+| `VideoProjects/` | 示例项目的文本过程记录 |
+| `.workbuddy/skills/video-workflow/` | WorkBuddy 工作流编排入口 |
+| `tests/` | 自动化测试 |
+
+## 开发文档
+
+- [首次安装初始化与能力注册规范](docs/首次安装初始化与能力注册规范.md)
+- [主题托管模式与质量放行规范](docs/主题托管模式与质量放行规范.md)
+- [视频生产适配层规范](docs/视频生产适配层规范.md)
+- [当前架构改造实施状态](docs/当前架构改造实施状态.md)
+- [开发修改记录（按批次）](docs/开发修改记录.md)
+- [变更日志](CHANGELOG.md)
+- [发布与分发说明](docs/RELEASE.md)
+- [阶段规程索引](specs/index.md)
+- [工具配置清单](docs/工具配置清单.md)
+- [测试报告](docs/测试报告.md)
+
+## 设计原则
+
+1. **核心不绑定平台**：工作流不假定某个 Agent、模型、API 或剪辑软件是唯一选择。
+2. **先验证，再使用**：配置文件存在不等于能力可用；Ready 必须有真实验证证据。
+3. **权限与费用透明**：登录、授权、密钥和付费操作由用户控制。
+4. **审核与版本绑定**：主题托管模式下，Critic 的放行绑定具体产物版本；产物变化后旧审核失效。
+5. **保留人工判断**：创作过程可托管，但最终交付仍由创作者验收。
+6. **不夸大自动化**：角色档案不等于独立 Agent；适配器接口不等于所有供应商都已接入。
+
+## 参与开发
+
+欢迎提交 Issue、讨论和 Pull Request。建议先阅读开发修改记录与对应架构规范；涉及生产后端时，请同时提供：
+- 使用环境与 Python 版本；
+- 能力接口和权限要求；
+- 是否可能产生费用；
+- 最小可复现输入；
+- 验证方式与测试结果。
+
+新增适配器时，优先复用仓库已有工具或成熟开源项目，不要重复造轮子；不得通过任意 shell / Python entrypoint 执行未经审核的 manifest。
+
+## 许可证与第三方声明
+
+本项目以 [Apache License 2.0](LICENSE) 发布。仓库中的 `video_engine/` 提取并修改自 [Pixelle-Video](https://github.com/ATH-MaaS/Pixelle-Video)，其原始许可证和 NOTICE 保留在子目录中；第三方声明见根目录 [NOTICE](NOTICE)。
+
+仓库不包含案例成片、第三方视频/音乐/图片素材或本机字体。复用案例资料并公开发布成片前，请自行核对来源、时效与授权。
+
+---
+
+<div align="center">
+
+**让 Agent 负责执行，让工作流负责记忆，让创作者保留决定权。**
+
+<sub>AI Video Workflow · A modular, agent-native production workflow</sub>
+
+</div>

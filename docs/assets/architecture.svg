@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">AI Video Workflow Architecture</title><desc id="desc">Three layers: workflow core, platform and tool adapters, and production backends.</desc>
+<defs><linearGradient id="top" x2="1" y2="1"><stop stop-color="#17243f"/><stop offset="1" stop-color="#263d65"/></linearGradient><linearGradient id="mint" x2="1"><stop stop-color="#dff8f4"/><stop offset="1" stop-color="#c9eee9"/></linearGradient><linearGradient id="violet" x2="1"><stop stop-color="#eee8ff"/><stop offset="1" stop-color="#ddd4ff"/></linearGradient><linearGradient id="blue" x2="1"><stop stop-color="#e4efff"/><stop offset="1" stop-color="#d5e3ff"/></linearGradient></defs>
+<rect width="1200" height="650" rx="24" fill="#f7f9fc"/>
+<text x="54" y="62" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="700" fill="#68758e" letter-spacing="3">A THREE-LAYER, PLATFORM-NEUTRAL DESIGN</text>
+<rect x="48" y="94" width="1104" height="158" rx="20" fill="url(#top)"/>
+<text x="78" y="132" fill="#b9c9ee" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">01 / WORKFLOW CORE</text>
+<text x="78" y="172" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700">Creative logic · state · memory · quality gates</text>
+<g font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600">
+<rect x="78" y="192" width="178" height="40" rx="10" fill="#ffffff" opacity=".12"/><text x="167" y="217" text-anchor="middle" fill="#e9f2ff">7 specialist roles</text>
+<rect x="270" y="192" width="178" height="40" rx="10" fill="#ffffff" opacity=".12"/><text x="359" y="217" text-anchor="middle" fill="#e9f2ff">5 creative engines</text>
+<rect x="462" y="192" width="178" height="40" rx="10" fill="#ffffff" opacity=".12"/><text x="551" y="217" text-anchor="middle" fill="#e9f2ff">Stage workflow</text>
+<rect x="654" y="192" width="178" height="40" rx="10" fill="#ffffff" opacity=".12"/><text x="743" y="217" text-anchor="middle" fill="#e9f2ff">Critic reviews</text>
+<rect x="846" y="192" width="260" height="40" rx="10" fill="#ffffff" opacity=".12"/><text x="976" y="217" text-anchor="middle" fill="#e9f2ff">Project memory &amp; artifacts</text>
+</g>
+<path d="M600 252v34m-8 -9 8 9 8 -9" stroke="#7b8cae" stroke-width="3" fill="none"/>
+<rect x="48" y="292" width="1104" height="140" rx="20" fill="url(#violet)" stroke="#c8baf8"/>
+<text x="78" y="330" fill="#69539b" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">02 / PLATFORM &amp; TOOL ADAPTERS</text>
+<text x="78" y="368" fill="#2c2850" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700">Discover · configure · verify · route</text>
+<g font-family="Inter,Arial,sans-serif" font-size="15" font-weight="600" fill="#51467d">
+<rect x="78" y="386" width="220" height="32" rx="9" fill="#ffffff" opacity=".8"/><text x="188" y="407" text-anchor="middle">Agent platform connectors</text>
+<rect x="312" y="386" width="220" height="32" rx="9" fill="#ffffff" opacity=".8"/><text x="422" y="407" text-anchor="middle">Capability registry</text>
+<rect x="546" y="386" width="220" height="32" rx="9" fill="#ffffff" opacity=".8"/><text x="656" y="407" text-anchor="middle">Adapter manifests</text>
+<rect x="780" y="386" width="326" height="32" rx="9" fill="#ffffff" opacity=".8"/><text x="943" y="407" text-anchor="middle">Permission &amp; cost boundaries</text>
+</g>
+<path d="M600 432v34m-8 -9 8 9 8 -9" stroke="#7b8cae" stroke-width="3" fill="none"/>
+<rect x="48" y="472" width="1104" height="132" rx="20" fill="url(#blue)" stroke="#bdd0f4"/>
+<text x="78" y="510" fill="#4c679c" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">03 / PRODUCTION BACKENDS</text>
+<g font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" fill="#263e68">
+<rect x="78" y="530" width="190" height="52" rx="11" fill="#fff"/><text x="173" y="561" text-anchor="middle">Video generation</text>
+<rect x="282" y="530" width="170" height="52" rx="11" fill="#fff"/><text x="367" y="561" text-anchor="middle">Image generation</text>
+<rect x="466" y="530" width="130" height="52" rx="11" fill="#fff"/><text x="531" y="561" text-anchor="middle">TTS / ASR</text>
+<rect x="610" y="530" width="170" height="52" rx="11" fill="#fff"/><text x="695" y="561" text-anchor="middle">Asset search</text>
+<rect x="794" y="530" width="170" height="52" rx="11" fill="#fff"/><text x="879" y="561" text-anchor="middle">Render / edit</text>
+<rect x="978" y="530" width="128" height="52" rx="11" fill="#fff"/><text x="1042" y="561" text-anchor="middle">Delivery</text>
+</g>
+<text x="600" y="632" text-anchor="middle" fill="#72809a" font-family="Inter,Arial,sans-serif" font-size="13">The workflow defines what to do. Your environment decides which tools can do it.</text>
+</svg>

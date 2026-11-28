@@ -1,0 +1,41 @@
+{
+  "adapter_id": "builtin.edge_tts",
+  "provider": "edge_tts",
+  "capability": "text_to_speech",
+  "status": "pending",
+  "runtime": {
+    "kind": "local_command",
+    "entrypoint": "python -m videoflow adapter run builtin.edge_tts synthesize"
+  },
+  "operations": {
+    "synthesize": {
+      "input_schema": {
+        "job_path": "project-relative JSON job file",
+        "resume": "boolean",
+        "overwrite": "boolean"
+      },
+      "output_schema": {
+        "status": "success|failed",
+        "outputs": "project-relative MP3 paths",
+        "timing_file": "project-relative narration_timing.json"
+      }
+    }
+  },
+  "cost": {
+    "may_incur_cost": false,
+    "requires_confirmation": false
+  },
+  "constraints": {
+    "execution": "local orchestration with network TTS",
+    "requires_edge_tts": true,
+    "requires_ffmpeg_for_duration_probe": true,
+    "network_required": true,
+    "service_terms_must_be_reviewed": true
+  },
+  "verification": {
+    "verified_at": null,
+    "method": null,
+    "notes": null
+  },
+  "notes": "Reuses the repository's existing tools/tts_voice.py and edge-tts dependency. Verification sends a short sample phrase to the online TTS service and checks the returned MP3 locally. No new TTS framework is introduced."
+}

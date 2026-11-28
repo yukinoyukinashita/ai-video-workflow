@@ -13,8 +13,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FFMPEG = ROOT / "tools" / "bin" / "ffmpeg.exe"
-FFPROBE = ROOT / "tools" / "bin" / "ffprobe.exe"
+sys.path.insert(0, str(ROOT))
+from tools.tts_voice import duration_of, ffmpeg_executable, resolve_project
+
+FFMPEG = ffmpeg_executable()
 
 ASS_HEAD = """[Script Info]
 ScriptType: v4.00+
@@ -41,9 +43,7 @@ def run(cmd, cwd=None):
 
 
 def dur_of(p: Path):
-    r = subprocess.run([str(FFPROBE), "-v", "error", "-show_entries", "format=duration",
-                        "-of", "csv=p=0", str(p)], capture_output=True, text=True, check=True)
-    return float(r.stdout.strip())
+    return duration_of(p, FFMPEG)
 
 
 def ass_time(sec: float):
@@ -134,9 +134,10 @@ def main():
     ap.add_argument("--version", default="v01")
     ap.add_argument("--music", type=float, default=0.20)
     ap.add_argument("--skip-picture", action="store_true")
+    ap.add_argument("--overwrite", action="store_true", help="显式覆盖已存在的中间文件和成片")
     args = ap.parse_args()
 
-    proj = ROOT / "VideoProjects" / args.project
+    proj = resolve_project(args.project)
     data = json.loads((proj / "04_Directing" / "shot_data.json").read_text(encoding="utf-8"))
     timing = json.loads((proj / "07_PostProduction" / "narration_timing.json").read_text(encoding="utf-8"))
     clips_dir = proj / "06_Production" / "generated_clips"
@@ -144,6 +145,18 @@ def main():
     final = proj / "09_Final"
     post.mkdir(parents=True, exist_ok=True)
     final.mkdir(parents=True, exist_ok=True)
+
+    planned_outputs = [post / "narration_mix.wav", post / "subtitles.ass",
+                       final / f"{args.version}_nosub.mp4", final / f"{args.version}.mp4"]
+    if not args.skip_picture:
+        planned_outputs.extend([post / "picture_lock.mp4", post / "concat_video.txt"])
+    if not args.overwrite:
+        existing = [str(path) for path in planned_outputs if path.exists()]
+        if existing:
+            raise SystemExit(
+                "为避免覆盖已有文件，已停止。请更换 --version，或备份后显式使用 --overwrite："
+                + ", ".join(existing)
+            )
 
     # 1) 按分镜顺序拼接画面
     pic = post / "picture_lock.mp4"
@@ -154,7 +167,7 @@ def main():
         lst = post / "concat_video.txt"
         lst.write_text("\n".join(f"file '{(clips_dir / (s['id'] + '.mp4')).as_posix()}'"
                                  for s in data["shots"]), encoding="utf-8")
-        run([str(FFMPEG), "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+        run([str(FFMPEG), ("-y" if args.overwrite else "-n"), "-f", "concat", "-safe", "0", "-i", str(lst),
              "-c", "copy", str(pic)])
         print(f"画面拼接完成 {dur_of(pic):.2f}s")
 
@@ -165,7 +178,7 @@ def main():
     for f in segs:
         inputs += ["-i", str(f)]
     fc = "".join(f"[{i}:a]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=0:a=1[o]"
-    run([str(FFMPEG), "-y", *inputs, "-filter_complex", fc, "-map", "[o]",
+    run([str(FFMPEG), ("-y" if args.overwrite else "-n"), *inputs, "-filter_complex", fc, "-map", "[o]",
          "-ar", "48000", "-ac", "2", str(narr)])
     print(f"旁白拼接完成 {dur_of(narr):.2f}s")
 
@@ -191,11 +204,11 @@ def main():
               "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest"]
 
     nosub = final / f"{args.version}_nosub.mp4"
-    run([str(FFMPEG), "-y", *base, "-filter_complex", fc, *common, str(nosub)], cwd=str(post))
+    run([str(FFMPEG), ("-y" if args.overwrite else "-n"), *base, "-filter_complex", fc, *common, str(nosub)], cwd=str(post))
     print(f"无字幕母版：{nosub.name}  {dur_of(nosub):.2f}s")
 
     out = final / f"{args.version}.mp4"
-    run([str(FFMPEG), "-y", *base, "-filter_complex", fc, *common,
+    run([str(FFMPEG), ("-y" if args.overwrite else "-n"), *base, "-filter_complex", fc, *common,
          "-vf", "ass=subtitles.ass", str(out)], cwd=str(post))
     print(f"字幕版：{out.name}  {dur_of(out):.2f}s")
 
