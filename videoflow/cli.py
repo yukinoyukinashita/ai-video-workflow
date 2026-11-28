@@ -199,6 +199,8 @@ def cmd_gate(args):
         raise VideoflowError(f"未知闸门：{args.gate}。可用闸门：{'、'.join(GATE_IDS)}")
     if args.decision not in GATE_DECISIONS:
         raise VideoflowError(f"闸门结论必须是：{'、'.join(GATE_DECISIONS)}")
+    if s.get("production_mode") == "theme_autopilot" and gid in REVIEW_GATES:
+        raise VideoflowError(f"{gid} 在主题托管模式中不是用户闸门；请使用 decision 记录 Agent 决策，再用 review add 记录 Critic 内部审核。")
     if not (args.comment or "").strip():
         raise VideoflowError("闸门结论必须附上用户的意见（--comment）")
     return_to = _stage_id(args.return_to) if args.return_to else None
@@ -272,9 +274,17 @@ def cmd_next(args):
 
 def cmd_mode(args):
     project, s = _open(args)
-    s["production_mode"] = args.text
-    _commit(project, s, "production_mode", note=args.text)
-    print(f"生产模式已记录：{args.text}")
+    raw = args.text.strip()
+    aliases = {
+        "a": "mode_a", "模式a": "mode_a", "mode_a": "mode_a",
+        "b": "mode_b", "模式b": "mode_b", "mode_b": "mode_b",
+        "c": "theme_autopilot", "模式c": "theme_autopilot",
+        "theme_autopilot": "theme_autopilot",
+    }
+    normalized = aliases.get(raw.lower().replace(" ", ""), raw)
+    s["production_mode"] = normalized
+    _commit(project, s, "production_mode", note=normalized)
+    print(f"生产模式已记录：{normalized}")
     return 0
 
 
@@ -550,6 +560,23 @@ def cmd_capability(args):
 def cmd_setup(args):
     path = Path(args.file) if args.file else REGISTRY_PATH
     data = load_registry(path)
+    if args.action == "complete":
+        if not args.route or not args.require:
+            raise VideoflowError("完成初始化必须提供 --route 和至少一个 --require capability_id")
+        by_id = {item["id"]: item for item in data["capabilities"]}
+        missing = [cid for cid in args.require if cid not in by_id or by_id[cid]["status"] != "ready"]
+        if missing:
+            raise VideoflowError("所选路线仍缺少 Ready 能力：" + ", ".join(missing))
+        data["selected_production_routes"] = [x for x in data.get("selected_production_routes", [])
+                                                if x.get("name") != args.route]
+        data["selected_production_routes"].append({"name": args.route, "required_capabilities": args.require,
+                                                    "configured_at": now()})
+        data["initialized"] = True
+        from .capabilities import save_registry
+        save_registry(data, path)
+        print(f"工作流初始化完成，路线：{args.route}")
+        print("最低能力集：" + ", ".join(args.require))
+        return 0
     counts = capability_summary(data)
     print(f"工作流初始化：{'已有 Ready 能力' if data['initialized'] else '尚未完成能力验证'}")
     print(f"能力数量：{len(data['capabilities'])}")
@@ -568,6 +595,8 @@ def cmd_setup(args):
 def cmd_review(args):
     project, state = _open(args)
     gate = args.gate.upper()
+    if state.get("production_mode") != "theme_autopilot":
+        raise VideoflowError("Critic 内部审核命令当前仅用于 theme_autopilot；模式 A/B 请使用原有人工闸门。")
     record = add_review(project, gate, args.artifact, args.decision, args.reviewer,
                         issues=args.issue, note=args.note)
     stage = state["stages"][gate]
@@ -671,10 +700,17 @@ def build_parser():
     c.add_argument("--file", help="能力注册表路径")
     c.set_defaults(func=cmd_capability)
 
-    c = sub.add_parser("setup", help="检查首次安装能力注册状态（只读，不自动探测）")
-    c.add_argument("--route", help="用户选择的生产路线")
+    c = sub.add_parser("setup", help="检查或完成首次安装初始化（不自动探测）")
     c.add_argument("--file", help="能力注册表路径")
-    c.set_defaults(func=cmd_setup)
+    sa = c.add_subparsers(dest="action")
+    check = sa.add_parser("status", help="查看当前初始化状态")
+    check.add_argument("--route", help="仅展示用户选择的路线")
+    check.set_defaults(func=cmd_setup)
+    complete = sa.add_parser("complete", help="在最低能力集均已验证后完成初始化")
+    complete.add_argument("--route", required=True, help="用户选择的生产路线名称")
+    complete.add_argument("--require", action="append", required=True, help="该路线必需且已验证的能力 ID，可重复")
+    complete.set_defaults(func=cmd_setup)
+    c.set_defaults(func=cmd_setup, action="status")
 
     rev = sub.add_parser("review", help="Critic 内部审核（与用户 G01/G02 闸门分离）")
     ra = rev.add_subparsers(dest="action", required=True)
