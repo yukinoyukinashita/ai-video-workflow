@@ -27,3 +27,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_builtin_adapters.py" -v
       - name: Run narration tool tests
         run: python -m unittest discover -s tests -p "test_tts_voice.py" -v
+      - name: Run TTS adapter tests
+        run: python -m unittest discover -s tests -p "test_tts_adapter.py" -v
