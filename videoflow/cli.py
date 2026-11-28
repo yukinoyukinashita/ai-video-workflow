@@ -509,7 +509,12 @@ def cmd_brief(args):
         print(f"当前阶段：{sid} {st.title}")
         print(f"阶段规程：{st.spec or '（尚未编写）'}")
         print(f"产物目录：{st.directory}    主要产物：{st.main_output}")
-        if st.gate:
+        if st.gate and s.get("production_mode") == "theme_autopilot" and sid in REVIEW_GATES:
+            record, problem = latest_review(project, sid)
+            print("注意：主题托管模式由 Critic 内部审核放行，不代表用户通过。")
+            print(f"内部审核：{record['decision'] if record else '尚无记录'}"
+                  + (f"（{problem}）" if problem else ""))
+        elif st.gate:
             print("注意：这是人工闸门，只有用户能作出结论。")
     else:
         print("当前阶段：未开始（用 stages 看地图，用 enter 进入任意阶段）")
@@ -584,7 +589,7 @@ def cmd_setup(args):
         print(f"  {status}: {count}")
     if not data["capabilities"]:
         print("尚未登记任何能力。根据当前平台逐项执行 capability set；不要预先假设工具可用。")
-    if args.route:
+    if getattr(args, "route", None):
         ready = [x["id"] for x in data["capabilities"] if x["status"] == "ready"]
         print(f"指定路线：{args.route}")
         print("Ready 能力：" + (", ".join(ready) if ready else "无"))
