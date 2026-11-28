@@ -75,6 +75,24 @@ def validate_render_job_paths(project_root: Path, job_file: Path, job: dict):
             raise VideoflowError("job.template 的尺寸目录必须是 WIDTHxHEIGHT")
 
 
+def _resolve_safe_template(job):
+    """Resolve only bundled or project-local custom templates, never cwd paths."""
+    from video_engine.paths import EnginePaths
+    from video_engine.template import DEFAULT_SIZE, DEFAULT_TEMPLATE
+
+    template = job.get("template")
+    if template is None:
+        size, name = DEFAULT_SIZE, DEFAULT_TEMPLATE
+    else:
+        parts = Path(template.replace("\\\\", "/")).parts
+        if len(parts) == 1:
+            size, name = job.get("resolution") or DEFAULT_SIZE, parts[0]
+        else:
+            size, name = parts
+    paths = EnginePaths(custom_dir=job.get("custom_templates_dir"))
+    return paths.template_path(size, name).resolve()
+
+
 def render_with_video_engine(project_dir, job_path, resume=False, overwrite=False):
     """Run the built-in video_engine renderer for a job inside a videoflow project."""
     project = Project.open(project_dir)
@@ -107,10 +125,29 @@ def render_with_video_engine(project_dir, job_path, resume=False, overwrite=Fals
         raise VideoflowError(
             f"输出文件已存在：{project.rel(output)}。为避免覆盖，请备份后显式使用 --overwrite。"
         )
+
+    # Resolve templates through the engine's allow-listed template directories.
+    # The engine itself also accepts arbitrary cwd-relative files, so pass a
+    # temporary sibling job with a resolved trusted template path.
+    safe_job = dict(job)
     try:
-        report = render_job(str(job_file), resume=resume)
+        safe_job["template"] = str(_resolve_safe_template(job))
+    except (FileNotFoundError, ValueError) as exc:
+        raise VideoflowError(f"找不到受信任的渲染模板：{exc}") from None
+    temp_job_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", suffix=".json",
+            prefix=".videoflow-render-", dir=base, delete=False
+        ) as stream:
+            json.dump(safe_job, stream, ensure_ascii=False, indent=2)
+            temp_job_path = Path(stream.name)
+        report = render_job(str(temp_job_path), resume=resume)
     except JobError as exc:
         raise VideoflowError(f"video_engine 渲染失败：{exc}") from None
+    finally:
+        if temp_job_path is not None:
+            temp_job_path.unlink(missing_ok=True)
     if report.get("status") != "done" or not output.is_file():
         raise VideoflowError("video_engine 未返回成功状态或未生成预期输出文件")
     return {
