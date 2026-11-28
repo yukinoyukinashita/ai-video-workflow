@@ -226,7 +226,7 @@ def run_edge_tts(project_dir, job_path, resume=False, overwrite=False):
     except (OSError, ValueError, RuntimeError) as exc:
         raise VideoflowError(f"edge-tts 合成失败：{exc}") from None
     outputs = [
-        {"path": item["file"], "media_type": "audio/mpeg"}
+        {"path": project.rel(item["file"]), "media_type": "audio/mpeg"}
         for item in result["segments"]
     ]
     return {
