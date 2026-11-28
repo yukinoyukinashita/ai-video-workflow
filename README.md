@@ -100,6 +100,17 @@ python -m venv .venv
 
 视频生产工具通过适配层接入，`video_engine/` 只是可选渲染后端，并非所有用户的必备依赖。详见 [视频生产适配层规范](docs/视频生产适配层规范.md)。
 
+如选择本地 HTML 模板渲染路线，可在完成依赖安装后登记并验证内置后端：
+
+```bash
+python -m videoflow adapter add adapters/video_engine.manifest.json
+python -m videoflow adapter verify builtin.video_engine
+# 将 video_rendering 纳入所选生产路线并完成 setup complete 后：
+python -m videoflow adapter run builtin.video_engine render --project "VideoProjects/Project_..." --job "06_Production/render_job.json" --resume
+```
+
+该后端需要 Playwright、Chromium 和 FFmpeg；验证会在临时目录真实导出短 MP4。未验证时不会被自动调用。
+
 除原有创作模式外，新增主题托管模式 C：用户只提供主题，Agent 自主完成创作与制作决策，内部由 Critic 审核，最终成片仍由用户在 G03 审核。详见 [主题托管模式与质量放行规范](docs/主题托管模式与质量放行规范.md)。
 
 ## 许可证
