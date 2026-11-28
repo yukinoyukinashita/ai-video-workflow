@@ -65,12 +65,12 @@ def validate_render_job_paths(project_root: Path, job_file: Path, job: dict):
     if template is not None:
         if not isinstance(template, str) or not template.strip():
             raise VideoflowError("job.template 必须是模板文件名或 WxH/模板文件名")
-        parts = Path(template.replace("\\\\", "/")).parts
+        parts = Path(template.replace("\\", "/")).parts
         if (Path(template).is_absolute() or len(parts) not in (1, 2)
                 or any(part in ("", ".", "..") for part in parts)
                 or not parts[-1].endswith(".html")):
             raise VideoflowError("job.template 只能使用模板名或 WxH/模板名，不能使用绝对路径或目录穿越")
-        if len(parts) == 2 and not __import__("re").fullmatch(r"\\d{3,5}x\\d{3,5}", parts[0]):
+        if len(parts) == 2 and not __import__("re").fullmatch(r"\d{3,5}x\d{3,5}", parts[0]):
             raise VideoflowError("job.template 的尺寸目录必须是 WIDTHxHEIGHT")
 
 
