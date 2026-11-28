@@ -121,6 +121,15 @@ def cmd_stages(args):
 def cmd_enter(args):
     project, s = _open(args)
     sid = _stage_id(args.stage)
+    if s.get("production_mode") == "theme_autopilot":
+        if STAGE_INDEX[sid] >= STAGE_INDEX["S03"]:
+            _, problem = latest_review(project, "G01")
+            if problem:
+                raise VideoflowError(f"主题托管模式尚不能进入 {sid}：G01 Critic 内部审核未放行（{problem}）")
+        if STAGE_INDEX[sid] >= STAGE_INDEX["S05"]:
+            _, problem = latest_review(project, "G02")
+            if problem:
+                raise VideoflowError(f"主题托管模式尚不能进入 {sid}：G02 Critic 内部审核未放行（{problem}）")
     st = s["stages"][sid]
     prev = s["current_stage"]
     first_visit = st["visits"] == 0
