@@ -54,8 +54,11 @@ python -m venv .venv
 ## 生产工具链
 
 ```bash
-# 配音：分段合成旁白，同时拿到词级时间戳（字幕和镜头对齐都靠它）
-.venv/Scripts/python.exe tools/tts_voice.py --project "我的片子"
+# 配音：分段合成旁白，同时拿到词级时间戳
+python tools/tts_voice.py --project "我的片子" --resume
+
+# 只重做第 3、4 段；默认拒绝覆盖，确认后再加 --overwrite
+python tools/tts_voice.py --project "我的片子" --only 3 4 --overwrite
 
 # 分镜数据 -> 可读的分镜表与镜头清单
 .venv/Scripts/python.exe tools/make_storyboard.py --project "我的片子"
@@ -64,13 +67,43 @@ python -m venv .venv
 .venv/Scripts/python.exe -m tools.render.run --project "我的片子" --shots SH01 SH02
 
 # 装配：拼接 -> 混音 -> 硬字幕 -> 导出带字幕版与无字幕母版
-.venv/Scripts/python.exe tools/assemble.py --project "我的片子"
+python tools/assemble.py --project "我的片子" --version v02
 
 # 交付包：SRT、母版、封面、素材台账、交付说明
 .venv/Scripts/python.exe tools/export_delivery.py v01
 ```
 
-`tools/bin/` 下的 ffmpeg / ffprobe 未入库（体积原因）。可以从 `imageio-ffmpeg` 取 ffmpeg，或直接用系统安装的版本，脚本支持自行指定路径。
+`tools/assemble.py` 与 `tools/tts_voice.py` 优先使用系统 PATH 中的 FFmpeg；否则复用已声明依赖 `imageio-ffmpeg` 提供的 FFmpeg，并用同一二进制读取媒体时长，不再要求单独安装 ffprobe。若系统 FFmpeg 缺少 ASS 字幕滤镜，需安装带 libass 的完整 FFmpeg 并放入 PATH。
+
+
+### TTS 适配器（可选）
+如果希望通过统一适配器接口调用现有 edge-tts 旁白工具：
+
+```bash
+python -m videoflow adapter add adapters/edge_tts.manifest.json
+# 会向在线 Edge TTS 服务发送一段固定测试短句；成功后才登记 Ready
+python -m videoflow adapter verify builtin.edge_tts
+python -m videoflow setup complete --route narration --require text_to_speech
+```
+
+在项目目录内创建 `tts_job.json`（只写项目内脚本路径、音色、语速和可选段号，不放 API Key）：
+
+```json
+{
+  "script": "03_Script/script_final.md",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+10%",
+  "only": [1, 2]
+}
+```
+
+然后执行：
+
+```bash
+python -m videoflow adapter run builtin.edge_tts synthesize --project "VideoProjects/我的片子" --job "tts_job.json" --resume
+```
+
+`edge-tts` 依赖在线服务；虽然没有直接 API 计费，仍需遵守服务条款并在公开发布前确认音色使用条件。验证命令只在用户主动执行时发送测试文本。
 
 ## 一个真实案例
 
