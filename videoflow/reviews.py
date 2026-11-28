@@ -44,6 +44,9 @@ def add_review(project, gate, artifact, decision, reviewer, issues=None, note=No
     target = project.abs(rel)
     if not target.is_file():
         raise VideoflowError(f"审核目标文件不存在：{rel}")
+    allowed = ("01_Research/", "02_Creative/") if gate == "G01" else ("03_Script/",)
+    if not rel.startswith(allowed):
+        raise VideoflowError(f"{gate} 审核目标必须位于：{' 或 '.join(allowed)}")
     issues = [x.strip() for x in (issues or []) if x.strip()]
     if decision != "pass" and not issues and not note:
         raise VideoflowError("审核未通过时必须提供 --issue 或 --note，说明阻塞原因")
