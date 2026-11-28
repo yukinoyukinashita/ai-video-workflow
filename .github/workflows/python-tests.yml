@@ -23,3 +23,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_cli.py" -v
       - name: Run capability and autopilot tests
         run: python -m unittest discover -s tests -p "test_autopilot.py" -v
+      - name: Run production adapter safety tests
+        run: python -m unittest discover -s tests -p "test_builtin_adapters.py" -v
