@@ -259,14 +259,17 @@ python -m videoflow adapter verify builtin.video_engine
 
 <div align="center">
 
-<img src="docs/assets/gpt-pixel-companion.svg" alt="GPT Pixel Companion — an original pixel-art dragon girl mascot" width="100%"/>
+<img src="docs/assets/gpt-pixel-companion.svg" alt="GPT 白龙娘像素风同人形象：银白长发、紫色龙角、龙翼与鳞尾" width="100%"/>
 
-**这只小龙娘，是本项目的像素代码伙伴。**  
-GPT 参与了项目的架构讨论、代码实现、测试分析与文档整理，也是这套工作流开发过程中的重要 AI 协作力量。
+**GPT 白龙娘 · 像素代码版**
 
-<sub>她负责陪你整理思路、拆解问题、修补 Bug——当然，最终的创作决定权始终属于人类创作者。ฅ</sub>
+GPT 参与了本项目的架构讨论、代码实现、测试分析与文档整理。这只像素伙伴以社区熟知的 GPT 白龙娘形象为角色基准，陪伴项目的开发与创作。
+
+<sub>角色原案：ZipZipPipe。此图为基于角色特征重新绘制的 SVG 像素风同人演绎，不是原作者原图，也不代表 OpenAI 官方形象。</sub>
 
 </div>
+
+**角色来源与权利说明：** GPT 白龙娘角色设计来源于 [ZipZipPipe 的作品《大 AI 和小 AI 们》](https://www.bilibili.com/video/BV1tE9XBbErS/)；可参考作者的 [Bilibili 主页](https://space.bilibili.com/4168597) 与 [Pixiv 作品集](https://www.pixiv.net/artworks/148186519)。本仓库中的 SVG 是独立绘制的代码像素演绎，没有直接嵌入或描摹原作图片。角色设定及原作者作品权利仍归相应权利人所有；本项目 Apache-2.0 许可证不延伸覆盖该角色设定或第三方作品。
 
 ---
 
