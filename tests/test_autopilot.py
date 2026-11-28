@@ -207,5 +207,19 @@ class TestAdapterRegistry(unittest.TestCase):
         with self.assertRaises(Exception):
             register_adapter(self.manifest, self.adapter_path)
 
+    def test_adapter_cli_registers_manifest_and_prints_non_executing_plan(self):
+        manifest_path = self.root / "manifest.json"
+        manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
+        code, out, err = run("adapter", "add", str(manifest_path),
+                             "--registry", str(self.adapter_path))
+        self.assertEqual(code, 0, err)
+        code, out, err = run("adapter", "plan", "video_rendering", "render",
+                             "--registry", str(self.adapter_path),
+                             "--capability-file", str(self.cap_path))
+        self.assertEqual(code, 0, err)
+        self.assertIn("local.ffmpeg", out)
+        self.assertIn("不会执行适配器", out)
+
+
 if __name__ == "__main__":
     unittest.main()
