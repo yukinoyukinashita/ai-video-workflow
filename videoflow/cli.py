@@ -670,7 +670,14 @@ def cmd_review(args):
     gate = args.gate.upper()
     if state.get("production_mode") != "theme_autopilot":
         raise VideoflowError("Critic 内部审核命令当前仅用于 theme_autopilot；模式 A/B 请使用原有人工闸门。")
-    record = add_review(project, gate, args.artifact, args.decision, args.reviewer,
+    rel = project.rel(args.artifact)
+    artifact_record = state["artifacts"].get(rel)
+    if not artifact_record:
+        raise VideoflowError(f"审核前必须先登记产物：{rel}（使用 artifact add --stage ...）")
+    allowed_stages = ("S01", "S02", "G01") if gate == "G01" else ("S04",)
+    if artifact_record.get("stage") not in allowed_stages:
+        raise VideoflowError(f"{gate} 审核要求产物阶段属于：{', '.join(allowed_stages)}；当前登记为 {artifact_record.get('stage')}")
+    record = add_review(project, gate, rel, args.decision, args.reviewer,
                         issues=args.issue, note=args.note)
     stage = state["stages"][gate]
     state["current_stage"] = gate
