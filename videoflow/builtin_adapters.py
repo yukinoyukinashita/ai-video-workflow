@@ -130,8 +130,13 @@ def render_with_video_engine(project_dir, job_path, resume=False, overwrite=Fals
     # The engine itself also accepts arbitrary cwd-relative files, so pass a
     # temporary sibling job with a resolved trusted template path.
     safe_job = dict(job)
+    if job.get("custom_templates_dir"):
+        safe_job["custom_templates_dir"] = str(
+            _resolve_job_path(project.root, base, job["custom_templates_dir"],
+                              "job.custom_templates_dir")
+        )
     try:
-        safe_job["template"] = str(_resolve_safe_template(job))
+        safe_job["template"] = str(_resolve_safe_template(safe_job))
     except (FileNotFoundError, ValueError) as exc:
         raise VideoflowError(f"找不到受信任的渲染模板：{exc}") from None
     temp_job_path = None
