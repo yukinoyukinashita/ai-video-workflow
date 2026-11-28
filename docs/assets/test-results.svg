@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">Automated test results: 79 passed</title><desc id="desc">Bar chart of 79 tests across five suites.</desc>
+<rect width="1100" height="470" rx="24" fill="#f7f9fc"/>
+<text x="56" y="64" fill="#1c2942" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="750">Automated test coverage</text>
+<text x="58" y="96" fill="#6d7890" font-family="Inter,Arial,sans-serif" font-size="15">Latest verified Windows CI run · 79 tests passed</text>
+<rect x="850" y="34" width="190" height="82" rx="16" fill="#e0f5ed"/>
+<text x="945" y="75" text-anchor="middle" fill="#16845d" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800">79 / 79</text>
+<text x="945" y="98" text-anchor="middle" fill="#34836a" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">PASSED</text>
+<g font-family="Inter,Arial,sans-serif" font-size="15" fill="#34425e">
+<text x="58" y="166">Workflow state &amp; CLI</text>
+<text x="58" y="226">Capability, autopilot &amp; Critic</text>
+<text x="58" y="286">Built-in renderer adapter</text>
+<text x="58" y="346">Narration utility</text>
+<text x="58" y="406">Edge TTS adapter</text>
+</g>
+<g>
+<rect x="330" y="142" width="600" height="26" rx="8" fill="#e6ebf3"/><rect x="330" y="142" width="600" height="26" rx="8" fill="#4f77c8"/><text x="948" y="162" fill="#24324b" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">39</text>
+<rect x="330" y="202" width="600" height="26" rx="8" fill="#e6ebf3"/><rect x="330" y="202" width="292" height="26" rx="8" fill="#718bd0"/><text x="640" y="222" fill="#24324b" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">19</text>
+<rect x="330" y="262" width="600" height="26" rx="8" fill="#e6ebf3"/><rect x="330" y="262" width="185" height="26" rx="8" fill="#8d8cce"/><text x="533" y="282" fill="#24324b" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">12</text>
+<rect x="330" y="322" width="600" height="26" rx="8" fill="#e6ebf3"/><rect x="330" y="322" width="92" height="26" rx="8" fill="#66a9a4"/><text x="440" y="342" fill="#24324b" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">6</text>
+<rect x="330" y="382" width="600" height="26" rx="8" fill="#e6ebf3"/><rect x="330" y="382" width="46" height="26" rx="8" fill="#91b6a1"/><text x="394" y="402" fill="#24324b" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">3</text>
+</g>
+<text x="58" y="447" fill="#7c879b" font-family="Inter,Arial,sans-serif" font-size="12">Note: adapter tests mock external services; live provider and rendering smoke tests must be run in the user's environment.</text>
+</svg>
