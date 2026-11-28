@@ -249,5 +249,24 @@ class TestAdapterRegistry(unittest.TestCase):
             add_review(self.project, "G02", direction, "pass", "Critic")
 
 
+    def test_autopilot_keeps_final_gate_for_user_after_quality_stage(self):
+        direction = self.project.root / "02_Creative" / "selected_direction.md"
+        direction.write_text("方向", encoding="utf-8")
+        add_review(self.project, "G01", direction, "pass", "Critic")
+        add_review(self.project, "G02", self.script, "pass", "Critic")
+        code, _, err = run("enter", "G03", "--project", str(self.project.root))
+        self.assertEqual(code, 2)
+        self.assertIn("必须先完成 S08", err)
+        code, _, err = run("enter", "S08", "--project", str(self.project.root))
+        self.assertEqual(code, 0, err)
+        code, _, err = run("done", "S08", "--project", str(self.project.root))
+        self.assertEqual(code, 0, err)
+        code, _, err = run("enter", "G03", "--project", str(self.project.root))
+        self.assertEqual(code, 0, err)
+        code, _, err = run("done", "G03", "--project", str(self.project.root))
+        self.assertEqual(code, 2)
+        self.assertIn("只有用户", err)
+
+
 if __name__ == "__main__":
     unittest.main()
