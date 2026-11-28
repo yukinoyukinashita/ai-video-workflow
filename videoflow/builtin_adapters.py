@@ -11,7 +11,7 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .store import Project, VideoflowError
+from .store import Project, VideoflowError, write_text
 
 BUILTIN_HANDLERS = {
     ("builtin.video_engine", "render"): "video_engine",
@@ -165,6 +165,11 @@ def render_with_video_engine(project_dir, job_path, resume=False, overwrite=Fals
             temp_job_path.unlink(missing_ok=True)
     if report.get("status") != "done" or not output.is_file():
         raise VideoflowError("video_engine 未返回成功状态或未生成预期输出文件")
+    # The renderer saw a temporary sanitized job file. Restore the real source
+    # path in its persistent report before returning to the caller.
+    report["job_file"] = str(job_file)
+    report_file = Path(report["workdir"]) / "render_report.json"
+    write_text(report_file, json.dumps(report, ensure_ascii=False, indent=2))
     return {
         "status": "success",
         "provider": "video_engine",
