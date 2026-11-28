@@ -1,6 +1,7 @@
 """内置生产适配器的安全边界与能力验证测试。"""
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -88,10 +89,15 @@ class TestRenderPathBoundaries(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cwd:
             fake = Path(cwd) / "image_full.html"
             fake.write_text("<script>untrusted</script>", encoding="utf-8")
-            resolved = _resolve_safe_template({
-                "template": "image_full.html",
-                "resolution": "1920x1080"
-            })
+            previous = os.getcwd()
+            try:
+                os.chdir(cwd)
+                resolved = _resolve_safe_template({
+                    "template": "image_full.html",
+                    "resolution": "1920x1080"
+                })
+            finally:
+                os.chdir(previous)
             self.assertNotEqual(resolved, fake.resolve())
             self.assertTrue(resolved.is_file())
 
