@@ -77,20 +77,30 @@ def validate_render_job_paths(project_root: Path, job_file: Path, job: dict):
 
 def _resolve_safe_template(job):
     """Resolve only bundled or project-local custom templates, never cwd paths."""
-    from video_engine.paths import EnginePaths
-    from video_engine.template import DEFAULT_SIZE, DEFAULT_TEMPLATE
-
+    engine_templates = Path(__file__).resolve().parent.parent / "video_engine" / "templates"
+    custom_dir = Path(job["custom_templates_dir"]).resolve() if job.get("custom_templates_dir") else (
+        Path(__file__).resolve().parent.parent / "video_engine" / "custom_templates"
+    )
     template = job.get("template")
     if template is None:
-        size, name = DEFAULT_SIZE, DEFAULT_TEMPLATE
+        size, name = "1920x1080", "image_full.html"
     else:
-        parts = Path(template.replace("\\", "/")).parts
+        parts = Path(template.replace("\\\\", "/")).parts
         if len(parts) == 1:
-            size, name = job.get("resolution") or DEFAULT_SIZE, parts[0]
+            size, name = job.get("resolution") or "1920x1080", parts[0]
         else:
             size, name = parts
-    paths = EnginePaths(custom_dir=job.get("custom_templates_dir"))
-    return paths.template_path(size, name).resolve()
+    for base in (custom_dir, engine_templates):
+        candidate = (base / size / name).resolve()
+        try:
+            candidate.relative_to(base.resolve())
+        except ValueError:
+            continue
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(f"模板不存在：{size}/{name}")
+
+
 
 
 def render_with_video_engine(project_dir, job_path, resume=False, overwrite=False):
