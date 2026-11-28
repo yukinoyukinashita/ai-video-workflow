@@ -1,0 +1,39 @@
+{
+  "adapter_id": "example.video_provider",
+  "provider": "user_configured_provider",
+  "capability": "video_generation",
+  "status": "pending",
+  "runtime": {
+    "kind": "user_managed",
+    "entrypoint": null
+  },
+  "operations": {
+    "text_to_video": {
+      "input_schema": {
+        "prompt": "string",
+        "duration_seconds": "number",
+        "aspect_ratio": "string"
+      },
+      "output_schema": {
+        "task_id": "string",
+        "status": "accepted|running|completed|failed",
+        "output_reference": "string"
+      }
+    }
+  },
+  "cost": {
+    "may_incur_cost": true,
+    "requires_confirmation": true
+  },
+  "constraints": {
+    "max_duration_seconds": null,
+    "supported_aspect_ratios": [],
+    "output_formats": []
+  },
+  "verification": {
+    "verified_at": null,
+    "method": null,
+    "notes": null
+  },
+  "notes": "Template only. Replace provider/runtime/operations with the actual platform interface. Do not put API keys or tokens here."
+}
