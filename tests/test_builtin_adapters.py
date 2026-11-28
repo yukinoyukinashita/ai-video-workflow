@@ -88,7 +88,7 @@ class TestRenderPathBoundaries(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cwd:
             fake = Path(cwd) / "image_full.html"
             fake.write_text("<script>untrusted</script>", encoding="utf-8")
-                resolved = _resolve_safe_template({
+            resolved = _resolve_safe_template({
                 "template": "image_full.html",
                 "resolution": "1920x1080"
             })
