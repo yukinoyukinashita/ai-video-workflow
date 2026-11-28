@@ -137,6 +137,8 @@ def plan_adapters(capability, operation, adapter_path=ADAPTER_REGISTRY_PATH,
     cap_item = next((x for x in cap_data["capabilities"] if x["id"] == capability), None)
     if not cap_item or cap_item["status"] != "ready":
         raise VideoflowError(f"能力 {capability} 尚未在能力注册表中验证为 Ready")
+    if cap_item.get("interfaces", {}).get(operation) is not True:
+        raise VideoflowError(f"能力 {capability} 未验证接口 {operation}；不能仅凭适配器声明推断接口可用")
     candidates = []
     for item in adapters:
         if item["capability"] != capability or item["status"] != "ready":
