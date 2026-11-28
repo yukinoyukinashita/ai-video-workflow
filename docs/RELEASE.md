@@ -44,6 +44,8 @@ macOS / Linux：
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
+安装后请保持虚拟环境处于激活状态。若不激活，请使用虚拟环境内的 Python 解释器执行后续命令。
+
 若使用内置 HTML 渲染后端：
 
 ```bash
