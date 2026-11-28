@@ -10,10 +10,12 @@ from videoflow.adapters import register_adapter
 from videoflow.builtin_adapters import (
     execute_builtin_adapter,
     validate_render_job_paths,
-    verify_video_engine_adapter,\n    _resolve_safe_template,
+    verify_video_engine_adapter,
+    _resolve_safe_template,
 )
 from videoflow.capabilities import load_registry, set_capability
-from videoflow.store import Project, VideoflowError\nfrom videoflow.cli import main
+from videoflow.store import Project, VideoflowError
+from videoflow.cli import main
 
 
 def pending_video_engine_manifest():
@@ -87,11 +89,10 @@ class TestRenderPathBoundaries(unittest.TestCase):
         with tempfile.TemporaryDirectory() as cwd:
             fake = Path(cwd) / "image_full.html"
             fake.write_text("<script>untrusted</script>", encoding="utf-8")
-            with patch("pathlib.Path.is_file", autospec=True, side_effect=Path.is_file):
-                resolved = _resolve_safe_template({
-                    "template": "image_full.html",
-                    "resolution": "1920x1080"
-                })
+            resolved = _resolve_safe_template({
+            "template": "image_full.html",
+            "resolution": "1920x1080"
+        })
             self.assertNotEqual(resolved, fake.resolve())
             self.assertTrue(resolved.is_file())
 
