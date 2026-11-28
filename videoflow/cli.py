@@ -33,6 +33,7 @@ from .store import (
 
 from .capabilities import REGISTRY_PATH, capability_summary, load_registry, set_capability
 from .reviews import REVIEW_GATES, add_review, latest_review, load_reviews
+from .adapters import ADAPTER_REGISTRY_PATH, load_adapter_registry, plan_adapters, register_adapter
 
 ROLES = ("Researcher", "Strategist", "Writer", "Director", "Producer", "Editor", "Critic", "Agent")
 
@@ -573,6 +574,50 @@ def cmd_capability(args):
     return 0
 
 
+
+def cmd_adapter(args):
+    registry_path = Path(args.registry) if args.registry else ADAPTER_REGISTRY_PATH
+    if args.action == "list":
+        data = load_adapter_registry(registry_path)
+        if not data["adapters"]:
+            print("尚未登记任何生产适配器。")
+            return 0
+        for item in data["adapters"]:
+            ops = ", ".join(item["operations"])
+            print(f"- {item['adapter_id']}\t{item['capability']}\t{item['provider']}\t{item['status']}\t[{ops}]")
+        return 0
+    if args.action == "show":
+        data = load_adapter_registry(registry_path)
+        item = next((x for x in data["adapters"] if x["adapter_id"] == args.adapter_id), None)
+        if item is None:
+            raise VideoflowError(f"未登记适配器：{args.adapter_id}")
+        print(dump(item))
+        return 0
+    if args.action == "add":
+        manifest_path = Path(args.manifest)
+        try:
+            item = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise VideoflowError(f"适配器清单无法读取：{manifest_path}（{exc}）") from None
+        register_adapter(item, registry_path)
+        print(f"适配器已登记：{item['adapter_id']}（{item['capability']} / {item['provider']}）")
+        print("注意：登记不代表执行环境已验证；只有 Ready 且匹配能力注册表的适配器才会进入候选计划。")
+        return 0
+    candidates = plan_adapters(args.capability, args.operation,
+                               adapter_path=registry_path,
+                               capability_path=args.capability_file)
+    if not candidates:
+        print(f"没有已验证且匹配的适配器：{args.capability}.{args.operation}")
+        return 1
+    print(f"可用适配器候选：{args.capability}.{args.operation}")
+    for candidate in candidates:
+        print(dump(candidate))
+        if candidate["requires_user_confirmation"]:
+            print("调用前必须向用户展示费用/授权信息并取得明确确认。")
+    print("本命令只生成候选计划，不会执行适配器或调用外部服务。")
+    return 0
+
+
 def cmd_setup(args):
     path = Path(args.file) if args.file else REGISTRY_PATH
     data = load_registry(path)
@@ -696,6 +741,27 @@ def build_parser():
     c.add_argument("--network", default="unknown", help="网络模式：domestic / international / both / unknown")
     c.set_defaults(func=cmd_init)
 
+
+
+    ad = sub.add_parser("adapter", help="登记和规划平台无关的生产适配器（不执行外部调用）")
+    ada = ad.add_subparsers(dest="action", required=True)
+    c = ada.add_parser("list", help="列出适配器")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("show", help="查看适配器清单")
+    c.add_argument("adapter_id")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("add", help="登记 JSON 适配器清单")
+    c.add_argument("manifest", help="适配器 manifest JSON 文件")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.set_defaults(func=cmd_adapter)
+    c = ada.add_parser("plan", help="根据 Ready 能力和适配器清单生成调用候选")
+    c.add_argument("capability")
+    c.add_argument("operation")
+    c.add_argument("--registry", help="适配器注册表路径")
+    c.add_argument("--capability-file", help="能力注册表路径")
+    c.set_defaults(func=cmd_adapter)
 
     cap = sub.add_parser("capability", help="查看或登记工作流安装级能力（不执行外部服务调用）")
     ca = cap.add_subparsers(dest="action", required=True)
