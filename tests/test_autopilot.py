@@ -133,5 +133,16 @@ class TestInternalReview(unittest.TestCase):
         self.assertNotEqual(event.get("decided_by"), "user")
 
 
+    def test_project_check_detects_completed_gate_with_stale_review(self):
+        add_review(self.project, "G02", self.script, "pass", "Critic")
+        code, _, err = run("review", "add", "G02", "03_Script/script_v01.md", "pass",
+                           "--project", str(self.project.root))
+        self.assertEqual(code, 0, err)
+        self.script.write_text("后来又修改的脚本", encoding="utf-8")
+        code, out, _ = run("check", "--project", str(self.project.root))
+        self.assertEqual(code, 1)
+        self.assertIn("Critic 放行无效", out)
+
+
 if __name__ == "__main__":
     unittest.main()
