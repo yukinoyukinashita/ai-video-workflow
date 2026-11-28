@@ -18,7 +18,7 @@ description: AI 视频自动化生产工作流的编排入口。在 WorkBuddy �
 - 不需要的能力可以不配置，但必须选定一条满足能力要求的制作路线。
 - 主题托管模式不能绕过初始化、授权和费用确认。
 
-能力注册初始文件为 `capabilities/registry.json`，默认未初始化。当前 CLI 尚无自动检测/验证命令，首次配置由 Agent 按规范引导并写入经过验证的结果。规范：`docs/首次安装初始化与能力注册规范.md`。
+能力注册初始文件为 `capabilities/registry.json`，默认未初始化。当前 CLI 已提供 `capability list/show/set` 和 `setup status/complete`，用于登记、校验人工执行的真实验证结果并完成路线初始化；但仍不能自动探测当前 Agent 平台或替用户调用外部服务。首次配置由 Agent 按规范引导并记录验证证据。规范：`docs/首次安装初始化与能力注册规范.md`。
 
 ## 一、先读项目状态（每次接手项目都做）
 
