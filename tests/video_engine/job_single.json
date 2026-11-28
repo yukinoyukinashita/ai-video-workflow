@@ -1,0 +1,17 @@
+{
+  "title": "一面玻璃的代价",
+  "resolution": "1920x1080",
+  "template": "image_full.html",
+  "fps": 25,
+  "output": "out/single_v01.mp4",
+  "workdir": "work_single",
+  "shots": [
+    {
+      "id": "T01",
+      "text": "每年有数以亿计的候鸟，因为城市里的一面玻璃而丧生。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-09_bird_ratio/S01-09_bird_ratio.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec1_narration.wav",
+      "duration": 8.0
+    }
+  ]
+}

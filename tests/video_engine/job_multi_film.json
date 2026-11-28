@@ -1,0 +1,39 @@
+{
+  "title": "一面玻璃的代价",
+  "resolution": "1920x1080",
+  "template": "image_film.html",
+  "fps": 25,
+  "output": "out/multi_film_v01.mp4",
+  "workdir": "work_multi_film",
+  "params": { "author": "城市里的候鸟", "brand": "VideoFlow", "describe": "科普知识与教育类" },
+  "bgm": {
+    "path": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/07_PostProduction/bed.wav",
+    "volume": 0.2,
+    "loop": true,
+    "fade_in": 1.0,
+    "fade_out": 2.0
+  },
+  "shots": [
+    {
+      "id": "T01",
+      "text": "每年有数以亿计的候鸟，因为城市里的一面玻璃而丧生。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-09_bird_ratio/S01-09_bird_ratio.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec1_narration.wav",
+      "duration": 8.0
+    },
+    {
+      "id": "T02",
+      "text": "玻璃幕墙反射出天空和树木，鸟以为那是可以飞过去的空间。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-01b_floor_section/S01-01b_floor_section.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec2_narration.wav",
+      "duration": 10.0
+    },
+    {
+      "id": "T03",
+      "text": "一张贴纸、一层磨砂膜，就能让玻璃在鸟眼里现形。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-06_floor_plan/S01-06_floor_plan.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec3_narration.wav",
+      "duration": 10.0
+    }
+  ]
+}

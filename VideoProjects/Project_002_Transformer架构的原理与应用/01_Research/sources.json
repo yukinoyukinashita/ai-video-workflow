@@ -1,0 +1,140 @@
+{
+  "project": "Project_002_Transformer架构的原理与应用",
+  "updated_at": "2026-11-28T10:05:00+08:00",
+  "research_scope": "方向 B：2017 年论文改对了什么 + 2026 年顶级模型分化",
+  "credibility_policy": "primary=一手（论文/官方发布/模型卡）；secondary=可靠二手（经一手交叉验证）；low=仅作线索，不得单独使用",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Attention Is All You Need",
+      "publisher": "Vaswani et al. / arXiv",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "date": "2017-06-12（v7: 2023-08-02）",
+      "type": "paper",
+      "credibility": "primary",
+      "summary": "八位作者，提出完全基于注意力的 Transformer，摒弃循环与卷积。摘要明确称其'更具并行性、训练时间显著更少'。WMT14 英德 28.4 BLEU、英法 41.8 BLEU，8 块 GPU 训练 3.5 天。",
+      "usage": "全片事实基座。标题、日期、作者数、BLEU、8 GPU/3.5 天均直接可用。"
+    },
+    {
+      "id": "S02",
+      "title": "论文 Introduction 原文（循环网络顺序性论述）",
+      "publisher": "arXiv HTML v7",
+      "url": "https://arxiv.org/html/1706.03762v7",
+      "date": "2017",
+      "type": "paper",
+      "credibility": "primary",
+      "summary": "原句：'This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples.' 另一句：'The fundamental constraint of sequential computation, however, remains.' 以及'In all but a few cases, however, such attention mechanisms are used in conjunction with a recurrent network.'",
+      "usage": "片子的逻辑核心。证明'注意力早就有，突破点是把循环拿掉'。可中文字幕直译引用。"
+    },
+    {
+      "id": "S03",
+      "title": "OpenAI News 首页",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/news/",
+      "date": "2026-11-24 等",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "确认 GPT-6 系列存在，2026-11 有 GPT-6 蛋白设计、Astra 等发布。",
+      "usage": "确认时间线与模型存在性。"
+    },
+    {
+      "id": "S04",
+      "title": "让每个人都能使用 GPT-6 和智能界面",
+      "publisher": "OpenAI",
+      "url": "https://openai.com/index/gpt-6-for-everyone",
+      "date": "2026-11",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "GPT-6 为 ChatGPT 底层模型（Plus/Pro/Business/Enterprise 用 Sol，免费/Go 用 Luna）。主打'边思考边回答'的智能界面，12 亿周活用户。未披露任何架构信息。",
+      "usage": "后半段 GPT-6 部分；'12 亿周活'是可用量级数据。架构一句不能编。"
+    },
+    {
+      "id": "S05",
+      "title": "Anthropic Newsroom",
+      "publisher": "Anthropic",
+      "url": "https://www.anthropic.com/news",
+      "date": "2026-11-09 等",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "Claude Fable 5.2 与 Claude Mythos 5.2 于 2026-11-09 发布，官方称'在编程、金融与科学领域树立新标杆'。此前 Opus 5.5（9-22）、Sonnet 5.5（9-28）、Haiku 5.5（10-7）。Anthropic 于 2026-11-20 完成 IPO。",
+      "usage": "后半段 Claude 部分；产品线命名与日期以官网为准（注意：Fable/Mythos 是真实产品线，不是坊间杜撰）。"
+    },
+    {
+      "id": "S06",
+      "title": "Gemini 模型页",
+      "publisher": "Google DeepMind",
+      "url": "https://deepmind.google/models/gemini/",
+      "date": "2026-09 至 2026-11",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "Gemini 4 系列四款：Argon（9 月）、Carbon（10 月）、Hydrogen、Neon（11 月）。官方跑分对比 Claude Opus 5.5、GPT-6.2 Sol 等。长上下文评测覆盖 256k–1M。",
+      "usage": "后半段 Google 部分；四款命名的层级关系官方未明确说明，避免自行解释成'低中高阶'。"
+    },
+    {
+      "id": "S07",
+      "title": "Introducing Gemini 4 Carbon",
+      "publisher": "Google Blog",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+      "date": "2026-10-28",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "定位：网络安全与长周期任务最强。AA Intelligence Index v5.0 得 59，位列第一。SEC-bench Pro 88.2%、ExploitGym 54.8%、CWE-bench 71.0%。价格 $2/$10 每百万 token。可连续运行数天处理多步工程任务。全文未提及任何架构细节。",
+      "usage": "后半段 Google 部分的核心数据；'官方未披露架构'本身是可用论点。"
+    },
+    {
+      "id": "S08",
+      "title": "DeepSeek-V4 技术报告（转述）",
+      "publisher": "DeepSeek-AI（经第三方 wiki 转述 HF PDF 与 arXiv 2606.19348）",
+      "url": "https://github.com/star-736/paper-reading-wiki/blob/main/wiki/sources/deepseek-v4.md",
+      "date": "2026-04-26",
+      "type": "paper-secondary",
+      "credibility": "secondary",
+      "summary": "V4-Flash 284B 总参/13B 激活；V4-Pro 1.6T 总参/49B 激活；预训练 32T+ tokens；原生 1M 上下文；采用 DeepSeekMoE + CSA/HCA 混合压缩注意力；相对 V3.2 单 token FLOPs 降至 27%、KV cache 降至 10%。",
+      "usage": "数字较具体，但为转述。上片前须回溯官方 PDF 核对 1.6T/49B、284B/13B 两组数字。中文二手文章普遍误用 V3 的 671B/37B，务必避开。"
+    },
+    {
+      "id": "S09",
+      "title": "Qwen3.8-Flash-Next: A New Architecture, Towards Ultimate Cost-Efficiency",
+      "publisher": "Qwen Team / 阿里巴巴",
+      "url": "https://qwen.ai/blog?id=qwen3.8-flash-next",
+      "date": "2026-08",
+      "type": "official_blog",
+      "credibility": "primary",
+      "summary": "混合架构：每 4 层中 3 层用 Gated DeltaNet 把历史压成固定大小状态，剩 1 层全局注意力做精确检索；Qwen Sparse Attention 按块估算重要性再选区域。1M token 下 prefill 最高 7.6×、decode 4.9× 加速；高缓存复用场景 prefill 吞吐为 Qwen3.7-Plus 的 8.6×。另有 Gated Residual、N-gram Embedding（额外 51B 参数）、Muon 优化器。",
+      "usage": "后半段'做减法'路线最硬的一手证据；'3 层记忆 + 1 层核对'可直接转成画面。"
+    },
+    {
+      "id": "S10",
+      "title": "Kimi K3：智能的新前沿",
+      "publisher": "月之暗面 Moonshot AI",
+      "url": "https://kimi.com/news/kimi-k3",
+      "date": "2026-07",
+      "type": "official",
+      "credibility": "primary",
+      "summary": "2.8 万亿参数，官方称全球首个开源 3 万亿级模型。基于 KDA（Kimi Delta Attention）混合线性注意力与 Attention Residuals；MoE 在 896 个专家中激活 16 个（Stable LatentMoE）；原生视觉；1M token 上下文；扩展效率较 K2 提升约 2.5 倍。官方自述整体仍落后于 Claude Fable 5 与 GPT-5.6 Sol。",
+      "usage": "后半段'稀疏 + 线性'代表；'896 选 16'是极好的可视化数字；官方自述落后可用来避免吹捧。"
+    },
+    {
+      "id": "S11",
+      "title": "3Blue1Brown 深度学习第 5、6 章",
+      "publisher": "3Blue1Brown / B 站官方双语版",
+      "url": "https://www.bilibili.com/video/BV1TZ421j7Ke",
+      "date": "2024-04",
+      "type": "competitor_reference",
+      "credibility": "primary",
+      "summary": "逐帧讲解词嵌入、QKV、softmax、掩码、多头、GPT-3 96 头与参数分布。",
+      "usage": "竞品参考，不是事实来源。用于确认'机制讲解'赛道已饱和，我们只在必要处点到为止。"
+    },
+    {
+      "id": "S12",
+      "title": "三类聚合榜单站（pirouter / llmleaderboard / techtimes 等）",
+      "publisher": "不明",
+      "url": "多处",
+      "date": "2026-11",
+      "type": "aggregator",
+      "credibility": "low",
+      "summary": "模型名部分真实（Fable、Carbon 等已由官网证实），但排名、分数与厂商归属存在明显错乱（如把 xAI 写作 SpaceXAI）。",
+      "usage": "禁止引用其分数与排名。仅可用于发现线索，再回溯官方。"
+    }
+  ]
+}

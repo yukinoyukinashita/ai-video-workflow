@@ -1,0 +1,44 @@
+video_engine
+Copyright (C) 2025 AIDC-AI
+
+This module is extracted and modified from Pixelle-Video
+(https://github.com/ATH-MaaS/Pixelle-Video), licensed under the Apache
+License, Version 2.0. A copy of the License is included in the LICENSE file.
+
+Modified files carry prominent notices stating the changes made. The HTML
+templates under templates/ are unmodified copies of the Pixelle-Video
+template Work (Copyright (C) 2025 AIDC-AI, Apache-2.0).
+
+job.py, __main__.py and __init__.py are original work of the
+super-ai-vedio-maker-work-flow project.
+
+This product includes software developed by third parties:
+
+1. ffmpeg-python 0.2.0 https://pypi.org/project/ffmpeg-python
+   Copyright 2017 Karl Kroening
+   Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+2. playwright https://pypi.org/project/playwright
+   Copyright (c) Microsoft Corporation
+   Licensed under the MIT License:
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+The full upstream NOTICE (including components not used by this module) is
+available in the Pixelle-Video repository.

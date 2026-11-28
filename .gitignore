@@ -1,0 +1,35 @@
+# ---- 虚拟环境与缓存 ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ---- 本地二进制（体积大，按 README 自行准备）----
+tools/bin/
+
+# ---- 成片与素材（体积大，不入库）----
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# ---- 临时目录与归档 ----
+.tmp_*/
+_archive/
+*.bak
+*.bak_*
+
+# ---- 个人记忆与本地状态（含本机路径等隐私）----
+.workbuddy/memory/
+.workbuddy/secrets/
+
+# ---- 系统文件 ----
+Thumbs.db
+.DS_Store

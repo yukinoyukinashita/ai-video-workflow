@@ -1,0 +1,103 @@
+# AI 视频生产工作流
+
+一套跑在 Agent 对话里的视频生产工作流：从选题到成片，拆成 10 个阶段、7 个角色、5 个能力引擎，配一个只记录不拦截的状态引擎和一条能出片的工具链。
+
+它不是又一个"一键生视频"的壳子。它解决的是**长视频做不完**的问题：8 分钟的片子要查资料、定稿、分镜、配音、剪辑、校对，中间任何一步断了就得从头再来。这套东西把"做到哪了、下一步该干什么、哪些东西已经确认过"记在文件里，换一个对话、换一天继续做，也能接着往下走。
+
+## 目录
+
+| 路径 | 是什么 |
+| --- | --- |
+| `docs/` | 需求记录、技术方案、工具清单、测试报告 |
+| `specs/` | 阶段规程 S00–S08 与三个人工闸门 G01–G03、素材台账规则 |
+| `roles/` | 7 个角色的职责与输出要求 |
+| `engines/` | 5 个能力引擎（Hook / Knowledge / Emotion / Visual / Quality）的配置 |
+| `types/` | 10 种视频类型的创作档案 |
+| `videoflow/` | 状态引擎 CLI（只记录、不拦截，支持中断恢复） |
+| `video_engine/` | HTML 模板渲染模块（提取自 Pixelle-Video，Apache-2.0） |
+| `tools/` | 配音、逐帧绘制、装配、字幕、封面、交付包等生产脚本 |
+| `tests/` | 单元测试（状态引擎、知识层、渲染、保真度） |
+| `VideoProjects/` | 真实项目案例（只保留文本产物，成片与素材不入库） |
+| `.workbuddy/skills/video-workflow/` | 编排层入口：把整套流程交给 Agent 执行的那份指令 |
+
+## 快速开始
+
+环境：Python 3.11+、FFmpeg。Windows 下脚本路径写作 `.venv/Scripts/python.exe`，macOS / Linux 换成 `.venv/bin/python`。
+
+```bash
+# 1. 装依赖
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+
+# 2. 新建一个视频项目（按策划的 00_Project … 09_Final 建目录）
+.venv/Scripts/python.exe -m videoflow init "我的片子" --type 02 --network domestic
+
+# 3. 随时看自己走到哪了
+.venv/Scripts/python.exe -m videoflow brief
+.venv/Scripts/python.exe -m videoflow status
+```
+
+`brief` 是中断恢复时第一个该敲的命令：一页纸给出当前阶段、该读哪份规程、还欠用户什么确认、下一步计划。
+
+## 常用命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `videoflow stages` | 列出阶段地图（10 步 + 3 个闸门） |
+| `videoflow enter <阶段>` | 进入、重入，或退回之前的阶段 |
+| `videoflow done <阶段>` | 标记完成 |
+| `videoflow gate <G01>` | 记录人工闸门的结论 |
+| `videoflow artifact add` | 登记产物（文件、版本、说明） |
+| `videoflow check` | 校验项目完整性（产物是否还在、记录是否对得上） |
+| `videoflow knowledge` | 校验类型 / 引擎 / 角色三套知识层 |
+
+## 生产工具链
+
+```bash
+# 配音：分段合成旁白，同时拿到词级时间戳（字幕和镜头对齐都靠它）
+.venv/Scripts/python.exe tools/tts_voice.py --project "我的片子"
+
+# 分镜数据 -> 可读的分镜表与镜头清单
+.venv/Scripts/python.exe tools/make_storyboard.py --project "我的片子"
+
+# 逐镜渲染（PIL 逐帧绘制 -> ffmpeg 编码）
+.venv/Scripts/python.exe -m tools.render.run --project "我的片子" --shots SH01 SH02
+
+# 装配：拼接 -> 混音 -> 硬字幕 -> 导出带字幕版与无字幕母版
+.venv/Scripts/python.exe tools/assemble.py --project "我的片子"
+
+# 交付包：SRT、母版、封面、素材台账、交付说明
+.venv/Scripts/python.exe tools/export_delivery.py v01
+```
+
+`tools/bin/` 下的 ffmpeg / ffprobe 未入库（体积原因）。可以从 `imageio-ffmpeg` 取 ffmpeg，或直接用系统安装的版本，脚本支持自行指定路径。
+
+## 一个真实案例
+
+`VideoProjects/Project_002_Transformer架构的原理与应用/` 是完整跑通的一部片子：7 分 55 秒、62 个镜头、230 条字幕，画面全部由 Python 逐帧绘制，零外部素材、零生成费用。目录里保留了脚本定稿、分镜数据、镜头清单、研究资料与素材台账——可以照着它看一遍每个阶段实际产出什么。
+
+成片本身没有入库，`delivery_notes.md` 里写了它在原机器上的位置和参数。
+
+## 几条设计原则
+
+- **状态引擎只记录，不拦截。** 工作流是地图和记录本，不是轨道。允许跳阶段、允许退回去重做。
+- **硬停点只有五个**：人工闸门、可能产生费用、素材授权不明、要改动用户已确认的内容、Agent 判断自己无法可靠完成。
+- **草稿必须标"待确认"。** 缺失的类型规范、引擎权重可以草拟，但不能当成正式规则往下走。
+- **不虚构。** 未实现、未验证的能力不写成"已完成"；测试没跑就是没跑。
+
+## 已知限制
+
+- 配音默认走 `edge-tts`（免费），中文句子里夹的英文单词尾音容易被吃掉（例如 `token` 只念出 0.4 秒）。换大模型级 TTS 可以解决，但需要第三方额度，本项目暂未接入。
+- `tools/build_video.py` 是第一个项目专用的历史装配脚本，路径与段落硬编码，不要当成通用引擎用。新项目走 `video_engine` 与 `tools/assemble.py`。
+- 字幕按原文标点断句、用词级时间戳对齐，不切断英文单词；换配音会导致全部镜头时长重排，需要重新装配。
+- `VideoProjects/` 里的媒体文件被 `.gitignore` 排除，克隆下来只有文本。
+
+## 许可证
+
+本项目以 [Apache License 2.0](LICENSE) 发布，可自由使用、修改、分发与商用，保留版权与许可声明即可。
+
+`video_engine/` 提取自开源项目 [Pixelle-Video](https://github.com/ATH-MaaS/Pixelle-Video)（Copyright (C) 2025 AIDC-AI，Apache-2.0），其 `LICENSE` 与 `NOTICE` 原样保留在子目录内，修改过的文件在文件头注明了改动。详见根目录 `NOTICE`。
+
+## 素材与内容
+
+仓库内的文字、脚本、分镜、研究资料由本项目作者撰写。案例片中引用的第三方数据、产品名称、价格均标注了来源与核查状态，转载成片前请自行复核时效与授权。仓库不包含任何第三方视频、音乐、图片素材。

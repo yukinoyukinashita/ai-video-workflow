@@ -1,0 +1,461 @@
+{
+  "schema_version": 1,
+  "project_id": "Project_001_城市里的候鸟",
+  "name": "城市里的候鸟",
+  "video_type": "02 科普知识与教育类",
+  "created_at": "2026-11-27T23:18:03+08:00",
+  "updated_at": "2026-11-28T09:41:21+08:00",
+  "current_stage": "G03",
+  "stages": {
+    "S00": {
+      "status": "done",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": "2026-11-28T01:08:12+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S01": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-27T23:18:04+08:00",
+      "done_at": "2026-11-27T23:18:23+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S02": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-27T23:18:24+08:00",
+      "done_at": "2026-11-27T23:18:39+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "G01": {
+      "status": "done",
+      "task": "等用户选方向",
+      "visits": 2,
+      "entered_at": "2026-11-27T23:18:39+08:00",
+      "done_at": "2026-11-27T23:22:27+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S03": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-27T23:22:28+08:00",
+      "done_at": "2026-11-27T23:26:35+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S04": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-27T23:26:35+08:00",
+      "done_at": "2026-11-27T23:34:13+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "G02": {
+      "status": "done",
+      "task": "等用户审脚本",
+      "visits": 2,
+      "entered_at": "2026-11-27T23:27:16+08:00",
+      "done_at": "2026-11-27T23:29:42+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S05": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-27T23:39:07+08:00",
+      "done_at": "2026-11-27T23:57:40+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S06": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T00:00:36+08:00",
+      "done_at": "2026-11-28T00:54:34+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S07": {
+      "status": "done",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": "2026-11-28T00:54:36+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S08": {
+      "status": "done",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": "2026-11-28T00:54:37+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "G03": {
+      "status": "done",
+      "task": null,
+      "visits": 3,
+      "entered_at": "2026-11-28T00:54:38+08:00",
+      "done_at": "2026-11-28T09:41:16+08:00",
+      "done_count": 3,
+      "rework_rounds": 0
+    },
+    "S06R": {
+      "status": "pending",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    }
+  },
+  "gates": {
+    "G01": {
+      "decision": "pass",
+      "decided_at": "2026-11-27T23:22:27+08:00",
+      "comment": "选 B 吧",
+      "history": [
+        {
+          "decision": "pass",
+          "at": "2026-11-27T23:22:27+08:00",
+          "comment": "选 B 吧"
+        }
+      ]
+    },
+    "G02": {
+      "decision": "pass",
+      "decided_at": "2026-11-27T23:29:42+08:00",
+      "comment": "我觉得这种讲法就可以了",
+      "history": [
+        {
+          "decision": "pass",
+          "at": "2026-11-27T23:29:42+08:00",
+          "comment": "我觉得这种讲法就可以了"
+        }
+      ]
+    },
+    "G03": {
+      "decision": "pass",
+      "decided_at": "2026-11-28T09:41:16+08:00",
+      "comment": "用户原话：03的任务已经完成了。据此记录 G03 最终审核通过，本轮交付收尾；成品见 09_Final（v03 与无字幕版、封面、字幕、交付说明）",
+      "history": [
+        {
+          "decision": "pass",
+          "at": "2026-11-28T01:48:41+08:00",
+          "comment": "用户确认：视频就这样定稿，不出竖屏版，不换配乐"
+        },
+        {
+          "decision": "pass",
+          "at": "2026-11-28T09:41:16+08:00",
+          "comment": "用户原话：03的任务已经完成了。据此记录 G03 最终审核通过，本轮交付收尾；成品见 09_Final（v03 与无字幕版、封面、字幕、交付说明）"
+        }
+      ]
+    }
+  },
+  "waiting_for_user": [
+    {
+      "id": 1,
+      "text": "请在 A/B/C/D 中选一个方向，或提出别的角度（我推荐 B：鸟撞）",
+      "stage": "G01",
+      "added_at": "2026-11-27T23:18:40+08:00",
+      "resolved_at": "2026-11-27T23:22:28+08:00",
+      "prev_status": "in_progress"
+    },
+    {
+      "id": 2,
+      "text": "请审脚本 v01：方向是否对、语气要冷静还是有情绪、主案例用北京望京还是换城市",
+      "stage": "G02",
+      "added_at": "2026-11-27T23:27:17+08:00",
+      "resolved_at": "2026-11-27T23:29:43+08:00",
+      "prev_status": "in_progress"
+    },
+    {
+      "id": 3,
+      "text": "请过目分镜：12 个镜头、全自制、主楼做虚构化处理；有要改的直接说",
+      "stage": "S05",
+      "added_at": "2026-11-27T23:39:08+08:00",
+      "resolved_at": "2026-11-27T23:57:38+08:00",
+      "prev_status": "in_progress"
+    },
+    {
+      "id": 4,
+      "text": "请看 88 秒成片：是否可用、要不要配乐、要不要竖屏版",
+      "stage": "G03",
+      "added_at": "2026-11-28T00:54:38+08:00",
+      "resolved_at": "2026-11-28T01:34:03+08:00",
+      "prev_status": "in_progress"
+    },
+    {
+      "id": 5,
+      "text": "成片出了两版配乐：v03 真钢琴（CC BY-NC，需署名、不能商用）与 v02 程序合成（完全干净可商用）。选哪版？要不要竖屏版 1080x1920？",
+      "stage": "G03",
+      "added_at": "2026-11-28T01:34:04+08:00",
+      "resolved_at": "2026-11-28T01:48:48+08:00",
+      "prev_status": "in_progress"
+    }
+  ],
+  "next_step": "Project_001 已交付完结并清理归档。新一轮待用户给主题；主题确定后 init 新项目（视频类型按主题判断），从 S01 选题理解 + 3-5 个创意方向开始。",
+  "production_mode": "模式 A（Agent 自主创作，用户集中审核）",
+  "artifacts": {
+    "02_Creative/creative_directions.md": {
+      "stage": "S01",
+      "role": "Strategist",
+      "kind": "creative_directions",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:18:22+08:00",
+      "note": null
+    },
+    "01_Research/initial_research.md": {
+      "stage": "S02",
+      "role": "Researcher",
+      "kind": "initial_research",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:18:38+08:00",
+      "note": null
+    },
+    "02_Creative/selected_direction.md": {
+      "stage": "G01",
+      "role": "Strategist",
+      "kind": "selected_direction",
+      "version": null,
+      "status": "final",
+      "added_at": "2026-11-27T23:22:27+08:00",
+      "note": null
+    },
+    "01_Research/sources.json": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "sources",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:23:12+08:00",
+      "note": null
+    },
+    "01_Research/verified_facts.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "verified_facts",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:23:12+08:00",
+      "note": null
+    },
+    "01_Research/trend_research.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "trend_research",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:26:34+08:00",
+      "note": null
+    },
+    "01_Research/cases_and_materials.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "cases_and_materials",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:26:34+08:00",
+      "note": null
+    },
+    "01_Research/cross_domain_discovery.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "cross_domain_discovery",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:26:34+08:00",
+      "note": null
+    },
+    "01_Research/deep_research.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "deep_research",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:26:34+08:00",
+      "note": null
+    },
+    "03_Script/creative_outline.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "creative_outline",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:27:16+08:00",
+      "note": null
+    },
+    "03_Script/script_v01.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "script",
+      "version": "v01",
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:27:16+08:00",
+      "note": null
+    },
+    "03_Script/script_review.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "script_review",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:27:16+08:00",
+      "note": null
+    },
+    "03_Script/script_final.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "script",
+      "version": "final",
+      "status": "final",
+      "added_at": "2026-11-27T23:29:43+08:00",
+      "note": null
+    },
+    "04_Directing/visual_style.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "visual_style",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:07+08:00",
+      "note": null
+    },
+    "04_Directing/director_notes.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "director_notes",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:07+08:00",
+      "note": null
+    },
+    "04_Directing/visual_settings.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "visual_settings",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:07+08:00",
+      "note": null
+    },
+    "04_Directing/storyboard_v01.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "storyboard",
+      "version": "v01",
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:08+08:00",
+      "note": null
+    },
+    "04_Directing/shot_list.csv": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "shot_list",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:08+08:00",
+      "note": null
+    },
+    "04_Directing/resource_plan.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "resource_plan",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-27T23:39:08+08:00",
+      "note": null
+    },
+    "05_Assets/asset_registry.json": {
+      "stage": "S06",
+      "role": "Producer",
+      "kind": "asset_registry",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-27T23:52:49+08:00",
+      "note": null
+    },
+    "04_Directing/storyboard_final.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "storyboard",
+      "version": "final",
+      "status": "final",
+      "added_at": "2026-11-27T23:57:40+08:00",
+      "note": null
+    },
+    "08_Quality_Check/quality_report_v01.md": {
+      "stage": "S08",
+      "role": "Critic",
+      "kind": "quality_report",
+      "version": "v01",
+      "status": "reviewed",
+      "added_at": "2026-11-28T00:54:37+08:00",
+      "note": null
+    },
+    "09_Final/一面玻璃的代价_v01.mp4": {
+      "stage": "S06",
+      "role": "Producer",
+      "kind": "一面玻璃的代价",
+      "version": "v01",
+      "status": "reviewed",
+      "added_at": "2026-11-28T00:54:45+08:00",
+      "note": null
+    },
+    "09_Final/一面玻璃的代价_v03.mp4": {
+      "stage": "G03",
+      "role": "Editor",
+      "kind": "一面玻璃的代价",
+      "version": "v03",
+      "status": "reviewed",
+      "added_at": "2026-11-28T01:34:11+08:00",
+      "note": "主交付：修瑕疵 + 字幕光晕 + 真钢琴配乐（CC BY-NC）"
+    },
+    "09_Final/subtitles.srt": {
+      "stage": "G03",
+      "role": "Editor",
+      "kind": "subtitles",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T01:34:12+08:00",
+      "note": null
+    },
+    "09_Final/素材清单.md": {
+      "stage": "G03",
+      "role": "Editor",
+      "kind": "素材清单",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T01:34:12+08:00",
+      "note": null
+    },
+    "09_Final/交付说明.md": {
+      "stage": "G03",
+      "role": "Editor",
+      "kind": "交付说明",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T01:34:12+08:00",
+      "note": null
+    }
+  },
+  "event_count": 90
+}

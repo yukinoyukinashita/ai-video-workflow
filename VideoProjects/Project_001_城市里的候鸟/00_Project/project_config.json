@@ -1,0 +1,12 @@
+{
+  "network_mode": "both",
+  "billing_policy": {
+    "default": "free_first",
+    "paid_requires": "explicit_user_consent"
+  },
+  "tool_registry": {},
+  "runtime": {
+    "interface": "workbuddy_conversation",
+    "external_ui": false
+  }
+}

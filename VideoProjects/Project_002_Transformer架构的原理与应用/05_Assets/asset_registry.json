@@ -1,0 +1,134 @@
+{
+  "project": "Project_002_Transformer架构的原理与应用",
+  "updated_at": "2026-11-28T11:03:00+08:00",
+  "usage_scope": "publishable",
+  "usage_note": "本片画面、音乐均为自制，无第三方素材；配音为 Edge 朗读接口，非商业发布无碍，商用需更换授权语音。",
+  "assets": [
+    {
+      "id": "A-000",
+      "type": "A",
+      "file": "06_Production/generated_clips/",
+      "origin": "self_made",
+      "source": {
+        "name": "62 个镜头，PIL 程序绘制",
+        "tool": "tools/render/",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "self_owned",
+        "note": "全部由项目内脚本绘制，无外部图片、无第三方素材，可自由使用。",
+        "proof": "tools/render/shots.py"
+      },
+      "used_in_shots": [
+        "SH01",
+        "SH02",
+        "SH03",
+        "SH04",
+        "SH05",
+        "SH06",
+        "SH07",
+        "SH08",
+        "SH09",
+        "SH10",
+        "SH11",
+        "SH12",
+        "SH13",
+        "SH14",
+        "SH15",
+        "SH16",
+        "SH17",
+        "SH18",
+        "SH19",
+        "SH20",
+        "SH21",
+        "SH22",
+        "SH23",
+        "SH24",
+        "SH25",
+        "SH26",
+        "SH27",
+        "SH28",
+        "SH29",
+        "SH30",
+        "SH31",
+        "SH32",
+        "SH33",
+        "SH34",
+        "SH35",
+        "SH36",
+        "SH37",
+        "SH38",
+        "SH39",
+        "SH40",
+        "SH41",
+        "SH42",
+        "SH43",
+        "SH44",
+        "SH45",
+        "SH46",
+        "SH47",
+        "SH48",
+        "SH49",
+        "SH50",
+        "SH51",
+        "SH52",
+        "SH53",
+        "SH54",
+        "SH55",
+        "SH56",
+        "SH57",
+        "SH58",
+        "SH59",
+        "SH60",
+        "SH61",
+        "SH62"
+      ],
+      "status": "selected",
+      "note": "含 24 个逐帧动画镜头与 38 个静帧镜头；分镜数据见 04_Directing/shot_data.json"
+    },
+    {
+      "id": "C-001",
+      "type": "C",
+      "file": "05_Assets/audio/narration/seg_01.mp3 … seg_09.mp3",
+      "origin": "tts",
+      "source": {
+        "name": "旁白，9 段",
+        "tool": "edge-tts 7.3.1",
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "+10%",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "internal_ok",
+        "note": "Edge 浏览器朗读接口，个人与非商业使用无授权障碍；商用发布需换授权语音服务。",
+        "proof": ""
+      },
+      "used_in_shots": [
+        "全片"
+      ],
+      "status": "selected",
+      "note": "共 1520 个词级时间戳，用于字幕对齐"
+    },
+    {
+      "id": "D-001",
+      "type": "D",
+      "file": "05_Assets/audio/music/ambient_bed.wav",
+      "origin": "self_made",
+      "source": {
+        "name": "配乐，Am–F–C–G 循环八小节",
+        "tool": "tools/make_music.py",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "self_owned",
+        "note": "程序合成，无采样、无第三方版权。",
+        "proof": "tools/make_music.py"
+      },
+      "used_in_shots": [
+        "全片"
+      ],
+      "status": "selected",
+      "note": "压到 -15 dB 作垫底"
+    }
+  ]
+}

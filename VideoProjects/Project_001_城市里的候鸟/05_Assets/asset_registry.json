@@ -1,0 +1,512 @@
+{
+  "project": "Project_001_城市里的候鸟",
+  "updated_at": "2026-11-28T01:33:17+08:00",
+  "usage_scope": "internal_learning_only",
+  "usage_note": "本项目用于学习与测试 AI 视频工作流，不对外发布。若将来发布，license.status 为 internal_only 的素材必须替换或取得授权。",
+  "assets": [
+    {
+      "id": "B-001",
+      "type": "B",
+      "file": "05_Assets/videos/references/S01-10_sticker_howto.mp4",
+      "origin": "bilibili",
+      "source": {
+        "name": "【鸟类保护】防鸟撞贴纸怎么贴？（有超详细步骤噢！）",
+        "url": "https://www.bilibili.com/video/BV1WaLfz8E5x",
+        "author": "开心的树蕨",
+        "platform": "哔哩哔哩",
+        "acquired_at": "2026-11-27"
+      },
+      "license": {
+        "status": "internal_only",
+        "note": "平台视频，仅内部学习参考，不二次分发；如进成片或公开发布，需取得作者授权。水印与署名保留，未做任何处理。",
+        "proof": ""
+      },
+      "spec": {
+        "resolution": "852x480",
+        "duration": "77.2s",
+        "fps": "待测",
+        "audio": "aac"
+      },
+      "used_in_shots": [
+        "S01-10"
+      ],
+      "status": "selected",
+      "note": "用于核对贴纸规格与施工细节（点距、贴外侧、可移除）。请求 720p 实际给到 480p，推测未登录受限。"
+    },
+    {
+      "id": "B-002",
+      "type": "B",
+      "file": "05_Assets/videos/references/S01-11_mall_guangzhou.mp4",
+      "origin": "bilibili",
+      "source": {
+        "name": "广州一商场玻璃贴满防鸟撞贴纸，网友纷纷点赞",
+        "url": "https://www.bilibili.com/video/BV1CC896qEuz",
+        "author": "荔视频",
+        "platform": "哔哩哔哩",
+        "acquired_at": "2026-11-27"
+      },
+      "license": {
+        "status": "internal_only",
+        "note": "平台视频，仅内部学习参考，不二次分发；如进成片或公开发布，需取得作者授权。水印与署名保留，未做任何处理。",
+        "proof": ""
+      },
+      "spec": {
+        "resolution": "480x852",
+        "duration": "34.3s",
+        "fps": "待测",
+        "audio": "aac"
+      },
+      "used_in_shots": [
+        "S01-11"
+      ],
+      "status": "selected",
+      "note": "竖屏手机拍摄，可参考商场改造后的观感；不适合直接横屏使用。"
+    },
+    {
+      "id": "C-001",
+      "type": "C",
+      "file": "05_Assets/images/charts/S01-09_bird_ratio/S01-09_bird_ratio.png",
+      "origin": "代码画图",
+      "source": {
+        "name": "留鸟与候鸟比例条形图",
+        "url": "",
+        "author": "本项目",
+        "platform": "",
+        "acquired_at": "2026-11-27"
+      },
+      "license": {
+        "status": "owned",
+        "note": "代码与输出均为本项目自制；数据来自全国防鸟撞行动网络 2024 年秋季调查（verified_facts.md F7）。",
+        "proof": ""
+      },
+      "spec": {
+        "resolution": "1920x1080",
+        "duration": "",
+        "fps": "",
+        "audio": ""
+      },
+      "used_in_shots": [
+        "S01-09"
+      ],
+      "status": "selected",
+      "note": "同目录 draw.py 可重跑；已人工看图核对中文显示与排版。"
+    },
+    {
+      "id": "C-002",
+      "type": "C",
+      "file": "05_Assets/images/charts/S01-06_floor_plan/S01-06_floor_plan.png",
+      "origin": "代码画图",
+      "source": {
+        "name": "C 字形楼体俯视示意 + 望京案例数字",
+        "url": "",
+        "author": "本项目",
+        "platform": "",
+        "acquired_at": "2026-11-27"
+      },
+      "license": {
+        "status": "owned",
+        "note": "代码与输出均为本项目自制；示意基于公开报道描述，不还原真实建筑；数字见 verified_facts.md F9。",
+        "proof": ""
+      },
+      "spec": {
+        "resolution": "1920x1080",
+        "duration": "",
+        "fps": "",
+        "audio": ""
+      },
+      "used_in_shots": [
+        "S01-06"
+      ],
+      "status": "selected",
+      "note": "同目录 draw.py 可重跑；第一版文字重叠，已修正并复核。"
+    },
+    {
+      "id": "C-003",
+      "type": "C",
+      "file": "05_Assets/images/charts/S01-01b_floor_section/S01-01b_floor_section.png",
+      "origin": "代码画图（轻量子代理绘制，主 Agent 看图验收）",
+      "source": {
+        "name": "楼体剖面示意：1–6 层与约 10 米",
+        "url": "",
+        "author": "本项目",
+        "platform": "",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "owned",
+        "note": "代码与输出均为本项目自制；数据见 verified_facts.md F2、F3。",
+        "proof": ""
+      },
+      "spec": {
+        "resolution": "1920x1080",
+        "duration": "",
+        "fps": "",
+        "audio": ""
+      },
+      "used_in_shots": [
+        "S01-01",
+        "S01-05"
+      ],
+      "status": "selected",
+      "note": "子代理脚本内含文字两两不相交检查；主 Agent 看图复核通过。"
+    },
+    {
+      "id": "G-01",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-02_glass_sky.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-02"
+      ],
+      "status": "selected",
+      "note": "玻璃映天空与鸟剪影"
+    },
+    {
+      "id": "G-02",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-03_transparent.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-03"
+      ],
+      "status": "selected",
+      "note": "透明玻璃看穿室内绿植"
+    },
+    {
+      "id": "G-03",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-05_c_shape.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-05"
+      ],
+      "status": "selected",
+      "note": "C 字形玻璃楼与院内树林（虚构化，无楼名）"
+    },
+    {
+      "id": "G-04",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-07_rubythroat.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-07"
+      ],
+      "status": "selected",
+      "note": "红喉歌鸲与玻璃痕迹（克制处理，无血迹）"
+    },
+    {
+      "id": "G-05",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-08_courtyard.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-08"
+      ],
+      "status": "selected",
+      "note": "小区常见鸟与玻璃倒影"
+    },
+    {
+      "id": "G-06",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-10_sticker_hands.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-10"
+      ],
+      "status": "selected",
+      "note": "钢尺与点阵贴纸按压"
+    },
+    {
+      "id": "G-07",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-11a_station.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-11"
+      ],
+      "status": "selected",
+      "note": "车站斜幕墙鸟形点阵（示意，无真实站名）"
+    },
+    {
+      "id": "G-08",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-11b_bridge.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-11"
+      ],
+      "status": "selected",
+      "note": "桥上玻璃手绘鸟贴纸（示意）"
+    },
+    {
+      "id": "G-09",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-12a_dotglass.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-12"
+      ],
+      "status": "selected",
+      "note": "满布点阵的玻璃近景"
+    },
+    {
+      "id": "G-10",
+      "kind": "image",
+      "file": "05_Assets/generated_assets/S01-12b_skyline.png",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "z-image (Z Image Turbo)",
+        "quality": "1K 16:9",
+        "account": "非会员",
+        "cost": "未产生费用"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成，无第三方素材；不含真实楼名、logo、可识别个人"
+      },
+      "used_in_shots": [
+        "S01-12"
+      ],
+      "status": "selected",
+      "note": "黎明天际线与鸟群"
+    },
+    {
+      "id": "V-01",
+      "kind": "video",
+      "file": "05_Assets/videos/generated/S01-01_glass_pan.mp4",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "minimax-h3-hs (H3-Highspeed)",
+        "spec": "768P 1344x768 含音轨",
+        "cost": "消耗账号算力，未产生现金"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成"
+      },
+      "used_in_shots": [
+        "S01-01"
+      ],
+      "status": "used_in_final",
+      "note": "玻璃楼横移，5.17s 原片，成片中放慢到 9.1s"
+    },
+    {
+      "id": "V-02",
+      "kind": "video",
+      "file": "05_Assets/videos/generated/S01-02_bird_glass.mp4",
+      "source": {
+        "type": "ai_generated",
+        "platform": "LibTV",
+        "model": "minimax-h3-hs (H3-Highspeed)",
+        "spec": "768P 1344x768 含音轨",
+        "cost": "消耗账号算力，未产生现金"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "AI 生成"
+      },
+      "used_in_shots": [
+        "S01-02"
+      ],
+      "status": "used_in_final",
+      "note": "鸟飞向玻璃，4.46s 原片"
+    },
+    {
+      "id": "A-BED",
+      "kind": "audio",
+      "file": "07_PostProduction/bed.wav",
+      "source": {
+        "type": "synthesized",
+        "tool": "FFmpeg lavfi（sine + pink noise + tremolo）"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "程序合成，无第三方音乐版权"
+      },
+      "used_in_shots": [
+        "ALL"
+      ],
+      "status": "used_in_final",
+      "note": "极低音量环境底色，压在旁白之下"
+    },
+    {
+      "id": "A-NAR",
+      "kind": "audio",
+      "file": "06_Production/audio/",
+      "source": {
+        "type": "tts",
+        "platform": "edge-tts",
+        "voice": "zh-CN-YunyangNeural",
+        "rate": "-10%"
+      },
+      "license": {
+        "status": "cleared",
+        "note": "机器合成语音，不涉及真人声音授权"
+      },
+      "used_in_shots": [
+        "ALL"
+      ],
+      "status": "used_in_final",
+      "note": "六段旁白，逐段合成后按镜头位置对齐"
+    },
+    {
+      "id": "A-MUS1",
+      "type": "A",
+      "file": "05_Assets/audio/music/ambient_bed.wav",
+      "origin": "程序合成（tools/make_music.py）",
+      "source": {
+        "name": "八小节慢和弦 + 高音铃，FFT 卷积混响",
+        "url": "tools/make_music.py",
+        "author": "本项目",
+        "platform": "本地脚本",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "owned",
+        "note": "全部由本脚本合成，无第三方采样，可自由使用。",
+        "proof": "tools/make_music.py"
+      },
+      "spec": {
+        "resolution": "-",
+        "duration": "88.0s",
+        "fps": "-",
+        "audio": "48kHz 立体声"
+      },
+      "used_in_shots": [
+        "全片配乐"
+      ],
+      "status": "selected",
+      "note": "v02 使用的铺底版本；完全干净，可发布。"
+    },
+    {
+      "id": "A-MUS2",
+      "type": "A",
+      "file": "05_Assets/audio/music/kai_engel_december.mp3",
+      "origin": "免费曲库下载",
+      "source": {
+        "name": "Kai Engel - December（专辑 Chapter One / Cold）",
+        "url": "https://archive.org/details/jamendo-180390",
+        "author": "Kai Engel",
+        "platform": "Jamendo 镜像（archive.org）",
+        "acquired_at": "2026-11-28"
+      },
+      "license": {
+        "status": "permitted",
+        "note": "CC BY-NC 3.0：可自由使用、必须署名（作者 + 曲名 + 许可 + 链接），不得商用。本项目为非商用学习用途；若后续商用或平台变现，需换曲。",
+        "proof": "https://creativecommons.org/licenses/by-nc/3.0/"
+      },
+      "spec": {
+        "resolution": "-",
+        "duration": "229.6s（取前 88s）",
+        "fps": "-",
+        "audio": "mp3 128k"
+      },
+      "used_in_shots": [
+        "全片配乐"
+      ],
+      "status": "selected",
+      "note": "v03 使用的配乐；已裁剪到全片长、压到 -29 LUFS、首尾淡入淡出。"
+    }
+  ]
+}

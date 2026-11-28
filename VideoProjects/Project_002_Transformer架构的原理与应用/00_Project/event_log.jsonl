@@ -1,0 +1,49 @@
+{"seq": 1, "time": "2026-11-28T09:42:24+08:00", "event": "project_created", "video_type": "02 科普知识与教育类", "network_mode": "both"}
+{"seq": 2, "time": "2026-11-28T09:42:32+08:00", "event": "stage_enter", "stage": "S01", "from_stage": null, "reason": null, "task": "选题理解与创意方向"}
+{"seq": 3, "time": "2026-11-28T09:43:24+08:00", "event": "artifact_added", "stage": "S01", "path": "02_Creative/creative_directions.md", "role": "Strategist", "version": null, "status": "draft", "note": null}
+{"seq": 4, "time": "2026-11-28T09:43:24+08:00", "event": "next_step", "note": "等待用户在 G01 选择创作方向（已给 5 个方向，推荐 B+A 演示）"}
+{"seq": 5, "time": "2026-11-28T09:48:15+08:00", "event": "gate_decided", "stage": "G01", "decision": "pass", "comment": "用户原话：那就选 B，时长大概选在 8 分钟左右；讲解完那篇 Transformer 架构的论文之后，还可以联系到当今的 AI，并在文章的后半部分介绍现今最强的、最主流的、用 Transformer 架构做出来的最高一些阶段的产品，列举并分析它们各有的优势，这就是这个视频的亮点，和当今时代结合的创意；关于资料深入调研请使用浏览器工具。", "return_to": null, "decided_by": "user"}
+{"seq": 6, "time": "2026-11-28T09:48:15+08:00", "event": "artifact_added", "stage": "G01", "path": "02_Creative/selected_direction.md", "role": "Strategist", "version": null, "status": "draft", "note": null}
+{"seq": 7, "time": "2026-11-28T09:48:26+08:00", "event": "stage_enter", "stage": "S03", "from_stage": "G01", "reason": null, "task": "深入资料研究：原论文事实 → 2026 年顶级模型架构 → 趋势与争议"}
+{"seq": 8, "time": "2026-11-28T09:51:04+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/sources.json", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 9, "time": "2026-11-28T09:51:05+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/verified_facts.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 10, "time": "2026-11-28T09:51:05+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/deep_research.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 11, "time": "2026-11-28T09:51:06+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/trend_research.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 12, "time": "2026-11-28T09:51:06+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/cases_and_materials.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 13, "time": "2026-11-28T09:51:07+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/cross_domain_discovery.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 14, "time": "2026-11-28T09:51:07+08:00", "event": "stage_done", "stage": "S03", "note": "六部分档案齐全：sources 12 条（一手 9）、verified_facts 30 条（可上片 22）、趋势与案例素材各 1 份、跨领域无改变方向的关联。核心：注意力早于 2017 存在，突破是拿掉循环实现并行；2026 年闭源三家架构不公开，开源两家的稀疏与做减法可讲。", "closed_waiting": []}
+{"seq": 15, "time": "2026-11-28T09:51:35+08:00", "event": "stage_enter", "stage": "S04", "from_stage": "S03", "reason": null, "task": "写脚本（模式 A，自主出总纲与完整稿）"}
+{"seq": 16, "time": "2026-11-28T09:51:36+08:00", "event": "production_mode", "note": "模式 A（自主）"}
+{"seq": 17, "time": "2026-11-28T09:53:21+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/creative_outline.md", "role": "Writer", "version": null, "status": "draft", "note": null}
+{"seq": 18, "time": "2026-11-28T09:53:22+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/script_v01.md", "role": "Writer", "version": "v01", "status": "draft", "note": null}
+{"seq": 19, "time": "2026-11-28T09:53:22+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/script_review.md", "role": "Writer", "version": null, "status": "draft", "note": null}
+{"seq": 20, "time": "2026-11-28T09:53:23+08:00", "event": "stage_done", "stage": "S04", "note": "脚本 v01 完成：1952 字，约 8 分钟。自审发现两处问题并已修正（闭源三家未分析优势、台词不足时长）。三条待用户判断：语气句是否拔高、三家分析是否够分量、收尾基调。画面示意图标注责任移交 S05。", "closed_waiting": []}
+{"seq": 21, "time": "2026-11-28T09:53:23+08:00", "event": "next_step", "note": "进入 G02 脚本终审，等待用户定稿意见"}
+{"seq": 22, "time": "2026-11-28T09:53:24+08:00", "event": "stage_enter", "stage": "G02", "from_stage": "S04", "reason": null, "task": "脚本终审"}
+{"seq": 23, "time": "2026-11-28T09:54:41+08:00", "event": "gate_decided", "stage": "G02", "decision": "pass", "comment": "用户原话：定稿做分镜和生成，注意语音朗读选比较人性化而且比较快的语速，最好是调用一些语音模型。", "return_to": null, "decided_by": "user"}
+{"seq": 24, "time": "2026-11-28T09:55:05+08:00", "event": "stage_enter", "stage": "S05", "from_stage": "G02", "reason": null, "task": "视觉设定 + 分镜 + 配音选型"}
+{"seq": 25, "time": "2026-11-28T10:00:40+08:00", "event": "stage_done", "stage": "S05", "note": "62 镜，总长 7:55（按实测配音）。视觉方案：纸面世界(#F2EDE3/宋体) vs 机器内部(#0A0D12/雅黑+青线)，全片不画公式与QKV。24 个动效镜+38 个静帧镜，全本地渲染，现金成本 0。配音：edge-tts Yunxi +10%，340 字/分。", "closed_waiting": []}
+{"seq": 26, "time": "2026-11-28T10:00:40+08:00", "event": "stage_enter", "stage": "S06", "from_stage": "S05", "reason": null, "task": "按分镜批量渲染与配音合成"}
+{"seq": 27, "time": "2026-11-28T10:00:44+08:00", "event": "artifact_added", "stage": "S05", "path": "03_Script/script_final.md", "role": "Director", "version": "final", "status": "draft", "note": null}
+{"seq": 28, "time": "2026-11-28T10:00:44+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/visual_style.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 29, "time": "2026-11-28T10:00:45+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/director_notes.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 30, "time": "2026-11-28T10:00:45+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/visual_settings.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 31, "time": "2026-11-28T10:00:45+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/storyboard_v01.md", "role": "Director", "version": "v01", "status": "draft", "note": null}
+{"seq": 32, "time": "2026-11-28T10:00:46+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/shot_list.csv", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 33, "time": "2026-11-28T10:00:46+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/resource_plan.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 34, "time": "2026-11-28T11:03:12+08:00", "event": "artifact_added", "stage": "S06", "path": "06_Production/generated_clips/SH42.mp4", "role": "Producer", "version": null, "status": "draft", "note": null}
+{"seq": 35, "time": "2026-11-28T11:03:13+08:00", "event": "artifact_added", "stage": "S06", "path": "06_Production/generated_clips/SH23.mp4", "role": "Producer", "version": null, "status": "draft", "note": null}
+{"seq": 36, "time": "2026-11-28T11:03:13+08:00", "event": "artifact_added", "stage": "S06", "path": "05_Assets/asset_registry.json", "role": "Producer", "version": null, "status": "draft", "note": null}
+{"seq": 37, "time": "2026-11-28T11:03:14+08:00", "event": "stage_done", "stage": "S06", "note": "62 镜全部渲染完成（24 动效 + 38 静帧），总长 475.2s，与配音 475.06s 对齐。全部本地 PIL 绘制，现金成本 0。零外部素材：未使用 AI 生成、未下载任何他人视频，故不需授权确认。中途修 3 个问题：圆角半径超限、颜色插值误用、SH28 与 SH22 渲染截断（已重渲）。", "closed_waiting": []}
+{"seq": 38, "time": "2026-11-28T11:03:25+08:00", "event": "stage_enter", "stage": "S07", "from_stage": "S06", "reason": null, "task": "剪辑、字幕、混音、合成"}
+{"seq": 39, "time": "2026-11-28T11:03:25+08:00", "event": "artifact_added", "stage": "S07", "path": "09_Final/v01.mp4", "role": "Editor", "version": null, "status": "draft", "note": null}
+{"seq": 40, "time": "2026-11-28T11:03:26+08:00", "event": "artifact_added", "stage": "S07", "path": "09_Final/v01_nosub.mp4", "role": "Editor", "version": null, "status": "draft", "note": null}
+{"seq": 41, "time": "2026-11-28T11:03:26+08:00", "event": "artifact_added", "stage": "S07", "path": "09_Final/subtitles.srt", "role": "Editor", "version": null, "status": "draft", "note": null}
+{"seq": 42, "time": "2026-11-28T11:03:27+08:00", "event": "artifact_added", "stage": "S07", "path": "09_Final/cover.png", "role": "Editor", "version": null, "status": "draft", "note": null}
+{"seq": 43, "time": "2026-11-28T11:03:28+08:00", "event": "artifact_added", "stage": "S07", "path": "09_Final/delivery_notes.md", "role": "Editor", "version": null, "status": "draft", "note": null}
+{"seq": 44, "time": "2026-11-28T11:03:28+08:00", "event": "stage_done", "stage": "S07", "note": "按配音对齐拼接 62 镜，混旁白与自制配乐（-15dB 垫底），ASS 硬字幕 230 条（按原文标点断句，不切英文词），导出带字幕版与无字幕母版。修 3 个问题：concat 因 SH28 时长缺失只拼到 208s、词时间戳需 boundary=WordBoundary、字幕曾因引号错位整段丢失。", "closed_waiting": []}
+{"seq": 45, "time": "2026-11-28T11:06:27+08:00", "event": "stage_done", "stage": "S08", "note": "质检通过：1920x1080/30fps/H.264；时长 475.06s 与配音一致；响度标准化到 -16 LUFS（max -0.9dB）；字幕 230 条按语义断句、英文词不截断；抽帧检查 7 处（开场/例句/串珠/参数对比/896 网格/三卡翻面/收尾），无文字重叠、无字幕遮挡。无返工项。", "closed_waiting": []}
+{"seq": 46, "time": "2026-11-28T11:06:27+08:00", "event": "stage_enter", "stage": "G03", "from_stage": "S07", "reason": null, "task": "最终审核与交付"}
+{"seq": 47, "time": "2026-11-28T11:06:28+08:00", "event": "next_step", "note": "等用户在 G03 验收 v01（7:55）。可改项：换音色/语速、改单镜、改字幕断句、加软字幕。验收后导出交付包并记录 G03。"}
+{"seq": 48, "time": "2026-11-28T11:06:28+08:00", "event": "note", "stage": "G03", "note": "2026-11-28 用户要求入档：视频编排阶段（S05–S08）由 Agent 全权负责，可自寻技能与插件、上网搜集视频素材、接入剪辑类连接器；四条硬约束不变（花钱先说明、授权不明不进成片、不代注册登录、不改代理与系统设置）。已写入 SKILL.md 五·补 与 specs/S05–S07。"}
+{"seq": 49, "time": "2026-11-28T11:07:00+08:00", "event": "sync", "note": "重新生成状态页并对齐记录"}

@@ -1,0 +1,18 @@
+# 项目依赖声明（2026-11-28 建立）
+# 安装：.venv/Scripts/python.exe -m pip install -r requirements.txt -i https://mirrors.aliyun.com/pypi/simple/
+# 安装后还需下载 Chromium（仅项目内）：
+#   PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright \
+#   PLAYWRIGHT_BROWSERS_PATH=<项目>/.venv/ms-playwright \
+#   .venv/Scripts/python.exe -m playwright install chromium
+
+# --- video_engine 渲染模块（提取自 Pixelle-Video，Apache-2.0）---
+playwright>=1.58
+ffmpeg-python>=0.2.0
+
+# --- 现有生产工具链（tools/ 脚本使用）---
+edge-tts>=7.2          # 配音（免费）
+imageio-ffmpeg>=0.8    # tools/bin/ffmpeg.exe 的来源
+pillow>=10             # 修图/片头卡
+numpy>=1.26            # 程序合成配乐/修图
+matplotlib>=3.8        # 图表素材
+requests>=2.32         # 资料搜集/下载

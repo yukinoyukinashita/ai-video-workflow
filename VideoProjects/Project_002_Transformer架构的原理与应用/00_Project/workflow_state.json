@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "project_id": "Project_002_Transformer架构的原理与应用",
+  "name": "Transformer架构的原理与应用",
+  "video_type": "02 科普知识与教育类",
+  "created_at": "2026-11-28T09:42:24+08:00",
+  "updated_at": "2026-11-28T11:07:00+08:00",
+  "current_stage": "G03",
+  "stages": {
+    "S00": {
+      "status": "pending",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    },
+    "S01": {
+      "status": "in_progress",
+      "task": "选题理解与创意方向",
+      "visits": 1,
+      "entered_at": "2026-11-28T09:42:32+08:00",
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    },
+    "S02": {
+      "status": "pending",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    },
+    "G01": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": null,
+      "done_at": "2026-11-28T09:48:15+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S03": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T09:48:26+08:00",
+      "done_at": "2026-11-28T09:51:07+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S04": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T09:51:35+08:00",
+      "done_at": "2026-11-28T09:53:23+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "G02": {
+      "status": "done",
+      "task": "脚本终审",
+      "visits": 2,
+      "entered_at": "2026-11-28T09:53:24+08:00",
+      "done_at": "2026-11-28T09:54:41+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S05": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T09:55:05+08:00",
+      "done_at": "2026-11-28T10:00:40+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S06": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T10:00:40+08:00",
+      "done_at": "2026-11-28T11:03:14+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S06R": {
+      "status": "pending",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    },
+    "S07": {
+      "status": "done",
+      "task": null,
+      "visits": 1,
+      "entered_at": "2026-11-28T11:03:25+08:00",
+      "done_at": "2026-11-28T11:03:28+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "S08": {
+      "status": "done",
+      "task": null,
+      "visits": 0,
+      "entered_at": null,
+      "done_at": "2026-11-28T11:06:27+08:00",
+      "done_count": 1,
+      "rework_rounds": 0
+    },
+    "G03": {
+      "status": "in_progress",
+      "task": "最终审核与交付",
+      "visits": 1,
+      "entered_at": "2026-11-28T11:06:27+08:00",
+      "done_at": null,
+      "done_count": 0,
+      "rework_rounds": 0
+    }
+  },
+  "gates": {
+    "G01": {
+      "decision": "pass",
+      "decided_at": "2026-11-28T09:48:15+08:00",
+      "comment": "用户原话：那就选 B，时长大概选在 8 分钟左右；讲解完那篇 Transformer 架构的论文之后，还可以联系到当今的 AI，并在文章的后半部分介绍现今最强的、最主流的、用 Transformer 架构做出来的最高一些阶段的产品，列举并分析它们各有的优势，这就是这个视频的亮点，和当今时代结合的创意；关于资料深入调研请使用浏览器工具。",
+      "history": [
+        {
+          "decision": "pass",
+          "at": "2026-11-28T09:48:15+08:00",
+          "comment": "用户原话：那就选 B，时长大概选在 8 分钟左右；讲解完那篇 Transformer 架构的论文之后，还可以联系到当今的 AI，并在文章的后半部分介绍现今最强的、最主流的、用 Transformer 架构做出来的最高一些阶段的产品，列举并分析它们各有的优势，这就是这个视频的亮点，和当今时代结合的创意；关于资料深入调研请使用浏览器工具。"
+        }
+      ]
+    },
+    "G02": {
+      "decision": "pass",
+      "decided_at": "2026-11-28T09:54:41+08:00",
+      "comment": "用户原话：定稿做分镜和生成，注意语音朗读选比较人性化而且比较快的语速，最好是调用一些语音模型。",
+      "history": [
+        {
+          "decision": "pass",
+          "at": "2026-11-28T09:54:41+08:00",
+          "comment": "用户原话：定稿做分镜和生成，注意语音朗读选比较人性化而且比较快的语速，最好是调用一些语音模型。"
+        }
+      ]
+    },
+    "G03": {
+      "decision": null,
+      "decided_at": null,
+      "comment": null,
+      "history": []
+    }
+  },
+  "waiting_for_user": [],
+  "next_step": "等用户在 G03 验收 v01（7:55）。可改项：换音色/语速、改单镜、改字幕断句、加软字幕。验收后导出交付包并记录 G03。",
+  "production_mode": "模式 A（自主）",
+  "artifacts": {
+    "02_Creative/creative_directions.md": {
+      "stage": "S01",
+      "role": "Strategist",
+      "kind": "creative_directions",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T09:43:24+08:00",
+      "note": null
+    },
+    "02_Creative/selected_direction.md": {
+      "stage": "G01",
+      "role": "Strategist",
+      "kind": "selected_direction",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T09:48:15+08:00",
+      "note": null
+    },
+    "01_Research/sources.json": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "sources",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:04+08:00",
+      "note": null
+    },
+    "01_Research/verified_facts.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "verified_facts",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:05+08:00",
+      "note": null
+    },
+    "01_Research/deep_research.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "deep_research",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:05+08:00",
+      "note": null
+    },
+    "01_Research/trend_research.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "trend_research",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:06+08:00",
+      "note": null
+    },
+    "01_Research/cases_and_materials.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "cases_and_materials",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:06+08:00",
+      "note": null
+    },
+    "01_Research/cross_domain_discovery.md": {
+      "stage": "S03",
+      "role": "Researcher",
+      "kind": "cross_domain_discovery",
+      "version": null,
+      "status": "reviewed",
+      "added_at": "2026-11-28T09:51:07+08:00",
+      "note": null
+    },
+    "03_Script/creative_outline.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "creative_outline",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T09:53:21+08:00",
+      "note": null
+    },
+    "03_Script/script_v01.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "script",
+      "version": "v01",
+      "status": "draft",
+      "added_at": "2026-11-28T09:53:22+08:00",
+      "note": null
+    },
+    "03_Script/script_review.md": {
+      "stage": "S04",
+      "role": "Writer",
+      "kind": "script_review",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T09:53:22+08:00",
+      "note": null
+    },
+    "03_Script/script_final.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "script",
+      "version": "final",
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:44+08:00",
+      "note": null
+    },
+    "04_Directing/visual_style.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "visual_style",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:44+08:00",
+      "note": null
+    },
+    "04_Directing/director_notes.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "director_notes",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:45+08:00",
+      "note": null
+    },
+    "04_Directing/visual_settings.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "visual_settings",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:45+08:00",
+      "note": null
+    },
+    "04_Directing/storyboard_v01.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "storyboard",
+      "version": "v01",
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:45+08:00",
+      "note": null
+    },
+    "04_Directing/shot_list.csv": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "shot_list",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:46+08:00",
+      "note": null
+    },
+    "04_Directing/resource_plan.md": {
+      "stage": "S05",
+      "role": "Director",
+      "kind": "resource_plan",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T10:00:46+08:00",
+      "note": null
+    },
+    "06_Production/generated_clips/SH42.mp4": {
+      "stage": "S06",
+      "role": "Producer",
+      "kind": "sh42",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:12+08:00",
+      "note": null
+    },
+    "06_Production/generated_clips/SH23.mp4": {
+      "stage": "S06",
+      "role": "Producer",
+      "kind": "sh23",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:13+08:00",
+      "note": null
+    },
+    "05_Assets/asset_registry.json": {
+      "stage": "S06",
+      "role": "Producer",
+      "kind": "asset_registry",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:13+08:00",
+      "note": null
+    },
+    "09_Final/v01.mp4": {
+      "stage": "S07",
+      "role": "Editor",
+      "kind": "v01",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:25+08:00",
+      "note": null
+    },
+    "09_Final/v01_nosub.mp4": {
+      "stage": "S07",
+      "role": "Editor",
+      "kind": "v01_nosub",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:26+08:00",
+      "note": null
+    },
+    "09_Final/subtitles.srt": {
+      "stage": "S07",
+      "role": "Editor",
+      "kind": "subtitles",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:26+08:00",
+      "note": null
+    },
+    "09_Final/cover.png": {
+      "stage": "S07",
+      "role": "Editor",
+      "kind": "cover",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:27+08:00",
+      "note": null
+    },
+    "09_Final/delivery_notes.md": {
+      "stage": "S07",
+      "role": "Editor",
+      "kind": "delivery_notes",
+      "version": null,
+      "status": "draft",
+      "added_at": "2026-11-28T11:03:28+08:00",
+      "note": null
+    }
+  },
+  "event_count": 49
+}

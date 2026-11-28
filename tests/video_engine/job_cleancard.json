@@ -1,0 +1,29 @@
+{
+  "title": "一面玻璃的代价",
+  "resolution": "1920x1080",
+  "template": "image_clean_card.html",
+  "fps": 25,
+  "output": "out/multi_cleancard_v01.mp4",
+  "workdir": "work_cleancard",
+  "params": {
+    "author": "城市里的候鸟",
+    "brand": "VideoFlow",
+    "accent_color": "#2f6f4f"
+  },
+  "shots": [
+    {
+      "id": "T01",
+      "text": "每年有数以亿计的候鸟，因为城市里的一面玻璃而丧生。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-09_bird_ratio/S01-09_bird_ratio.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec1_narration.wav",
+      "duration": 8.0
+    },
+    {
+      "id": "T02",
+      "text": "玻璃幕墙反射出天空和树木，鸟以为那是可以飞过去的空间。",
+      "image": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/05_Assets/images/charts/S01-01b_floor_section/S01-01b_floor_section.png",
+      "audio": "D:/ai-project/super-ai-vedio-maker-work-flow/VideoProjects/Project_001_城市里的候鸟/06_Production/audio/sec2_narration.wav",
+      "duration": 10.0
+    }
+  ]
+}

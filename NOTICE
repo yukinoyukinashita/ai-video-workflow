@@ -1,0 +1,22 @@
+AI 视频生产工作流（AI Video Production Workflow）
+Copyright 2026 yukinoyukinashita
+
+本项目以 Apache License, Version 2.0 授权发布，协议全文见根目录 LICENSE。
+
+---
+
+本产品包含的第三方作品：
+
+1. video_engine/
+   提取并修改自 Pixelle-Video（https://github.com/ATH-MaaS/Pixelle-Video）
+   Copyright (C) 2025 AIDC-AI
+   以 Apache License 2.0 授权。原始的 LICENSE 与 NOTICE 保留在 video_engine/ 目录内；
+   templates/ 下为未修改的原样副本；修改过的文件在文件头注明了改动。
+
+2. 案例片渲染使用的字体（宋体、微软雅黑等）来自本机操作系统，仓库未附带字体文件，
+   分发成片时请自行确认字体授权。
+
+3. 案例片中引用的第三方数据、产品名称与价格，来源与核查状态记录在
+   VideoProjects/Project_002_Transformer架构的原理与应用/01_Research/ 内，转载前请自行复核。
+
+仓库不包含任何第三方视频、音乐、图片素材。成片与素材被 .gitignore 排除。

@@ -1,0 +1,90 @@
+{"seq": 1, "time": "2026-11-27T23:18:03+08:00", "event": "project_created", "video_type": "02 科普知识与教育类", "network_mode": "both"}
+{"seq": 2, "time": "2026-11-27T23:18:04+08:00", "event": "stage_enter", "stage": "S01", "from_stage": null, "reason": null, "task": "选题理解与创意方向"}
+{"seq": 3, "time": "2026-11-27T23:18:22+08:00", "event": "artifact_added", "stage": "S01", "path": "02_Creative/creative_directions.md", "role": "Strategist", "version": null, "status": "draft", "note": null}
+{"seq": 4, "time": "2026-11-27T23:18:23+08:00", "event": "stage_done", "stage": "S01", "note": "4 个方向，推荐 B（鸟撞），等用户在 G01 决定", "closed_waiting": []}
+{"seq": 5, "time": "2026-11-27T23:18:24+08:00", "event": "stage_enter", "stage": "S02", "from_stage": "S01", "reason": null, "task": "初步资料研究（基础深度）：核实各方向资料可行性"}
+{"seq": 6, "time": "2026-11-27T23:18:38+08:00", "event": "artifact_added", "stage": "S02", "path": "01_Research/initial_research.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 7, "time": "2026-11-27T23:18:39+08:00", "event": "stage_done", "stage": "S02", "note": "B 资料最扎实；C 可作 B 的段落；所有数字待回原始报告核查", "closed_waiting": []}
+{"seq": 8, "time": "2026-11-27T23:18:39+08:00", "event": "stage_enter", "stage": "G01", "from_stage": "S02", "reason": null, "task": "等用户选方向"}
+{"seq": 9, "time": "2026-11-27T23:18:40+08:00", "event": "waiting_for_user", "stage": "G01", "note": "请在 A/B/C/D 中选一个方向，或提出别的角度（我推荐 B：鸟撞）"}
+{"seq": 10, "time": "2026-11-27T23:18:40+08:00", "event": "next_step", "note": "用户选定方向后写 selected_direction.md，记录 gate 结论，再进入 S03"}
+{"seq": 11, "time": "2026-11-27T23:22:27+08:00", "event": "artifact_added", "stage": "G01", "path": "02_Creative/selected_direction.md", "role": "Strategist", "version": null, "status": "final", "note": null}
+{"seq": 12, "time": "2026-11-27T23:22:27+08:00", "event": "gate_decided", "stage": "G01", "decision": "pass", "comment": "选 B 吧", "return_to": null, "decided_by": "user"}
+{"seq": 13, "time": "2026-11-27T23:22:28+08:00", "event": "waiting_resolved", "note": "1", "ids": [1]}
+{"seq": 14, "time": "2026-11-27T23:22:28+08:00", "event": "next_step", "note": "进入 S03：把关键数字核实一遍，再写研究档案"}
+{"seq": 15, "time": "2026-11-27T23:22:28+08:00", "event": "stage_enter", "stage": "S03", "from_stage": "G01", "reason": null, "task": "深入研究（方向 B：鸟撞）"}
+{"seq": 16, "time": "2026-11-27T23:23:12+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/sources.json", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 17, "time": "2026-11-27T23:23:12+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/verified_facts.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 18, "time": "2026-11-27T23:23:12+08:00", "event": "task", "stage": "S03", "note": "研究档案：资料库与事实清单已完成，接着写趋势、案例、跨领域关联与研究报告"}
+{"seq": 19, "time": "2026-11-27T23:23:13+08:00", "event": "next_step", "note": "补齐 trend_research.md、cases_and_materials.md、cross_domain_discovery.md、deep_research.md，然后进入 S04 写脚本"}
+{"seq": 20, "time": "2026-11-27T23:26:34+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/trend_research.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 21, "time": "2026-11-27T23:26:34+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/cases_and_materials.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 22, "time": "2026-11-27T23:26:34+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/cross_domain_discovery.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 23, "time": "2026-11-27T23:26:34+08:00", "event": "artifact_added", "stage": "S03", "path": "01_Research/deep_research.md", "role": "Researcher", "version": null, "status": "reviewed", "note": null}
+{"seq": 24, "time": "2026-11-27T23:26:35+08:00", "event": "stage_done", "stage": "S03", "note": "六部分档案齐全；核心事实已回原文核对；报告九部分完成", "closed_waiting": []}
+{"seq": 25, "time": "2026-11-27T23:26:35+08:00", "event": "stage_enter", "stage": "S04", "from_stage": "S03", "reason": null, "task": "写 90 秒脚本（模式 A，自审后提交）"}
+{"seq": 26, "time": "2026-11-27T23:26:36+08:00", "event": "production_mode", "note": "模式 A（Agent 自主创作，用户集中审核）"}
+{"seq": 27, "time": "2026-11-27T23:27:16+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/creative_outline.md", "role": "Writer", "version": null, "status": "reviewed", "note": null}
+{"seq": 28, "time": "2026-11-27T23:27:16+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/script_v01.md", "role": "Writer", "version": "v01", "status": "reviewed", "note": null}
+{"seq": 29, "time": "2026-11-27T23:27:16+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/script_review.md", "role": "Writer", "version": null, "status": "reviewed", "note": null}
+{"seq": 30, "time": "2026-11-27T23:27:16+08:00", "event": "stage_enter", "stage": "G02", "from_stage": "S04", "reason": null, "task": "等用户审脚本"}
+{"seq": 31, "time": "2026-11-27T23:27:17+08:00", "event": "waiting_for_user", "stage": "G02", "note": "请审脚本 v01：方向是否对、语气要冷静还是有情绪、主案例用北京望京还是换城市"}
+{"seq": 32, "time": "2026-11-27T23:27:17+08:00", "event": "next_step", "note": "你审完 → 按意见出新版本 → 定稿后进 S05 分镜"}
+{"seq": 33, "time": "2026-11-27T23:29:42+08:00", "event": "gate_decided", "stage": "G02", "decision": "pass", "comment": "我觉得这种讲法就可以了", "return_to": null, "decided_by": "user"}
+{"seq": 34, "time": "2026-11-27T23:29:43+08:00", "event": "waiting_resolved", "note": "2", "ids": [2]}
+{"seq": 35, "time": "2026-11-27T23:29:43+08:00", "event": "artifact_added", "stage": "S04", "path": "03_Script/script_final.md", "role": "Writer", "version": "final", "status": "final", "note": null}
+{"seq": 36, "time": "2026-11-27T23:34:13+08:00", "event": "stage_done", "stage": "S04", "note": "脚本 v01 自审后提交，用户确认；定稿 script_final.md", "closed_waiting": []}
+{"seq": 37, "time": "2026-11-27T23:34:14+08:00", "event": "next_step", "note": "S05：视觉设定 → 分镜表（12 项）→ 资源规划，每个镜头标注素材从哪来"}
+{"seq": 38, "time": "2026-11-27T23:39:07+08:00", "event": "stage_enter", "stage": "S05", "from_stage": "G02", "reason": null, "task": "视觉设定、导演构思、分镜、资源规划"}
+{"seq": 39, "time": "2026-11-27T23:39:07+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/visual_style.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 40, "time": "2026-11-27T23:39:07+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/director_notes.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 41, "time": "2026-11-27T23:39:07+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/visual_settings.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 42, "time": "2026-11-27T23:39:08+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/storyboard_v01.md", "role": "Director", "version": "v01", "status": "draft", "note": null}
+{"seq": 43, "time": "2026-11-27T23:39:08+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/shot_list.csv", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 44, "time": "2026-11-27T23:39:08+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/resource_plan.md", "role": "Director", "version": null, "status": "draft", "note": null}
+{"seq": 45, "time": "2026-11-27T23:39:08+08:00", "event": "waiting_for_user", "stage": "S05", "note": "请过目分镜：12 个镜头、全自制、主楼做虚构化处理；有要改的直接说"}
+{"seq": 46, "time": "2026-11-27T23:39:09+08:00", "event": "next_step", "note": "你确认分镜后进 S06：先报额度预算，再开始生成图片与片段"}
+{"seq": 47, "time": "2026-11-27T23:45:33+08:00", "event": "note", "stage": "S05", "note": "素材来源策略：优先 Pexels/Pixabay 等可商用素材库，其次 CC0/CC BY；平台视频仅作参考或需授权；图表自己画"}
+{"seq": 48, "time": "2026-11-27T23:45:33+08:00", "event": "next_step", "note": "S06：下载 Pexels 候选并核许可 → 填素材台账 → 报生成额度预算"}
+{"seq": 49, "time": "2026-11-27T23:52:22+08:00", "event": "note", "stage": "S05", "note": "用途口径：内部学习测试，不发布；B站参考片段仅作参考，水印署名保留；如发布需替换或授权"}
+{"seq": 50, "time": "2026-11-27T23:52:49+08:00", "event": "artifact_added", "stage": "S05", "path": "05_Assets/asset_registry.json", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 51, "time": "2026-11-27T23:52:49+08:00", "event": "artifact_added", "stage": "S05", "path": "05_Assets/videos/references/S01-10_sticker_howto.mp4", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 52, "time": "2026-11-27T23:52:49+08:00", "event": "artifact_added", "stage": "S05", "path": "05_Assets/videos/references/S01-11_mall_guangzhou.mp4", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 53, "time": "2026-11-27T23:57:38+08:00", "event": "waiting_resolved", "note": "3", "ids": [3]}
+{"seq": 54, "time": "2026-11-27T23:57:40+08:00", "event": "artifact_added", "stage": "S05", "path": "04_Directing/storyboard_final.md", "role": "Director", "version": "final", "status": "final", "note": null}
+{"seq": 55, "time": "2026-11-27T23:57:40+08:00", "event": "stage_done", "stage": "S05", "note": "12 镜分镜定稿；用户要求后续自主推进，不再逐项确认", "closed_waiting": []}
+{"seq": 56, "time": "2026-11-27T23:57:41+08:00", "event": "next_step", "note": "S06：先盘点可复用素材，再用内置生成补齐；按批产出、按批登记"}
+{"seq": 57, "time": "2026-11-28T00:00:36+08:00", "event": "stage_enter", "stage": "S06", "from_stage": "S05", "reason": null, "task": "素材盘点：已有/生成/下载/代码画图/实拍"}
+{"seq": 58, "time": "2026-11-28T00:13:42+08:00", "event": "artifact_added", "stage": "S06", "path": "05_Assets/images/charts/S01-09_bird_ratio/S01-09_bird_ratio.png", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 59, "time": "2026-11-28T00:13:42+08:00", "event": "artifact_added", "stage": "S06", "path": "05_Assets/images/charts/S01-06_floor_plan/S01-06_floor_plan.png", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 60, "time": "2026-11-28T00:13:42+08:00", "event": "artifact_added", "stage": "S06", "path": "05_Assets/images/charts/S01-01b_floor_section/S01-01b_floor_section.png", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 61, "time": "2026-11-28T00:18:45+08:00", "event": "task", "stage": "S06", "note": "10 张图已提交 LibTV（z-image，非会员可出图）；代码图 3 张完成；反光炸白用 ffmpeg 自制"}
+{"seq": 62, "time": "2026-11-28T00:54:34+08:00", "event": "stage_done", "stage": "S06", "note": "11 张生成图 + 2 条生成视频 + 2 张代码图；LibTV 图片免费、视频第二条起算力不足", "closed_waiting": []}
+{"seq": 63, "time": "2026-11-28T00:54:36+08:00", "event": "stage_done", "stage": "S07", "note": "88.08s 成片：14 段画面、六段旁白、环境底色、21 条字幕", "closed_waiting": []}
+{"seq": 64, "time": "2026-11-28T00:54:37+08:00", "event": "artifact_added", "stage": "S08", "path": "08_Quality_Check/quality_report_v01.md", "role": "Critic", "version": "v01", "status": "reviewed", "note": null}
+{"seq": 65, "time": "2026-11-28T00:54:37+08:00", "event": "stage_done", "stage": "S08", "note": "九项检查通过；3 处可改进不阻塞", "closed_waiting": []}
+{"seq": 66, "time": "2026-11-28T00:54:38+08:00", "event": "stage_enter", "stage": "G03", "from_stage": "S06", "reason": null, "task": "等你审看成片"}
+{"seq": 67, "time": "2026-11-28T00:54:38+08:00", "event": "waiting_for_user", "stage": "G03", "note": "请看 88 秒成片：是否可用、要不要配乐、要不要竖屏版"}
+{"seq": 68, "time": "2026-11-28T00:54:45+08:00", "event": "artifact_updated", "stage": "S06", "path": "05_Assets/asset_registry.json", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 69, "time": "2026-11-28T00:54:45+08:00", "event": "artifact_added", "stage": "S06", "path": "07_PostProduction/subtitles.ass", "role": "Producer", "version": null, "status": "reviewed", "note": null}
+{"seq": 70, "time": "2026-11-28T00:54:45+08:00", "event": "artifact_added", "stage": "S06", "path": "09_Final/一面玻璃的代价_v01.mp4", "role": "Producer", "version": "v01", "status": "reviewed", "note": null}
+{"seq": 71, "time": "2026-11-28T01:08:12+08:00", "event": "stage_done", "stage": "S00", "note": "补记：FFmpeg 9.0.2 + ffprobe 装在项目 tools/bin（未改系统环境）；LibTV、可灵连接器已连；edge-tts、B站工具箱可用；Python 3.13 + .venv 就绪。", "closed_waiting": []}
+{"seq": 72, "time": "2026-11-28T01:34:03+08:00", "event": "waiting_resolved", "note": "4", "ids": [4]}
+{"seq": 73, "time": "2026-11-28T01:34:04+08:00", "event": "waiting_for_user", "stage": "G03", "note": "成片出了两版配乐：v03 真钢琴（CC BY-NC，需署名、不能商用）与 v02 程序合成（完全干净可商用）。选哪版？要不要竖屏版 1080x1920？"}
+{"seq": 74, "time": "2026-11-28T01:34:11+08:00", "event": "artifact_added", "stage": "G03", "path": "09_Final/一面玻璃的代价_v03.mp4", "role": "Editor", "version": "v03", "status": "reviewed", "note": "主交付：修瑕疵 + 字幕光晕 + 真钢琴配乐（CC BY-NC）"}
+{"seq": 75, "time": "2026-11-28T01:34:12+08:00", "event": "artifact_added", "stage": "G03", "path": "09_Final/subtitles.srt", "role": "Editor", "version": null, "status": "reviewed", "note": null}
+{"seq": 76, "time": "2026-11-28T01:34:12+08:00", "event": "artifact_added", "stage": "G03", "path": "09_Final/素材清单.md", "role": "Editor", "version": null, "status": "reviewed", "note": null}
+{"seq": 77, "time": "2026-11-28T01:34:12+08:00", "event": "artifact_added", "stage": "G03", "path": "09_Final/交付说明.md", "role": "Editor", "version": null, "status": "reviewed", "note": null}
+{"seq": 78, "time": "2026-11-28T01:36:28+08:00", "event": "note", "stage": "G03", "note": "v02/v03 返修：S01-07 白雾用多尺度扩散回填修掉；S01-12a 点阵改近景裁切；字幕加深色光晕；配乐两版（程序合成 / Kai Engel CC BY-NC）。交付包已按 G03 导出：主片+无字幕母版+SRT+封面+素材清单+交付说明。"}
+{"seq": 79, "time": "2026-11-28T01:48:41+08:00", "event": "gate_decided", "stage": "G03", "decision": "pass", "comment": "用户确认：视频就这样定稿，不出竖屏版，不换配乐", "return_to": null, "decided_by": "user"}
+{"seq": 80, "time": "2026-11-28T01:48:48+08:00", "event": "waiting_resolved", "note": "5", "ids": [5]}
+{"seq": 81, "time": "2026-11-28T01:48:49+08:00", "event": "stage_done", "stage": "G03", "note": "定稿 v03（钢琴配乐版）；不出发竖屏版，不换配乐；交付包已备", "closed_waiting": []}
+{"seq": 82, "time": "2026-11-28T02:51:34+08:00", "event": "note", "stage": "G03", "note": "工程补充：新增 S06R 模板渲染合成阶段（video_engine 模块，提取自 Pixelle-Video）。旧项目状态自动迁移，S06R 按待执行补齐；本项目已定稿，无需补做。"}
+{"seq": 83, "time": "2026-11-28T02:51:36+08:00", "event": "sync", "note": "重新生成状态页并对齐记录"}
+{"seq": 84, "time": "2026-11-28T03:09:26+08:00", "event": "note", "stage": "G03", "note": "工程维护：状态页阶段列表改按阶段目录排序（修复旧项目迁移后 S06R 显示在 G03 之后的问题）；done 不再允许绕过人工闸门；video_engine 增加素材预检、resume 哈希纳入素材文件变更、文本转义收紧。均为记录与渲染层修复，不改创作内容。"}
+{"seq": 85, "time": "2026-11-28T03:09:27+08:00", "event": "sync", "note": "重新生成状态页并对齐记录"}
+{"seq": 86, "time": "2026-11-28T09:41:04+08:00", "event": "note", "stage": "G03", "note": "2026-11-28 清理：G03 交付已完成，按用户要求清空本轮阶段性产物。05_Assets 素材(图/视频/配音/乐)、06_Production 切片与配音、07_PostProduction 混音锁画字幕、09_Final 质检抽帧，共约 271MB，已移入 VideoProjects/_archive/Project_001_中间产物_20261128（非永久删除，可恢复）。保留 00-04 全部策划研究脚本分镜、08 质检报告、09 成片与封面、asset_registry.json 台账、06 提示词记录；同步撤销 6 条指向已归档文件的产物登记。项目体量 440MB -> 170MB。"}
+{"seq": 87, "time": "2026-11-28T09:41:05+08:00", "event": "sync", "note": "重新生成状态页并对齐记录"}
+{"seq": 88, "time": "2026-11-28T09:41:16+08:00", "event": "gate_decided", "stage": "G03", "decision": "pass", "comment": "用户原话：03的任务已经完成了。据此记录 G03 最终审核通过，本轮交付收尾；成品见 09_Final（v03 与无字幕版、封面、字幕、交付说明）", "return_to": null, "decided_by": "user"}
+{"seq": 89, "time": "2026-11-28T09:41:21+08:00", "event": "next_step", "note": "Project_001 已交付完结并清理归档。新一轮待用户给主题；主题确定后 init 新项目（视频类型按主题判断），从 S01 选题理解 + 3-5 个创意方向开始。"}
+{"seq": 90, "time": "2026-11-28T09:41:21+08:00", "event": "sync", "note": "重新生成状态页并对齐记录"}
