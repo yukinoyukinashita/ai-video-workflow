@@ -183,8 +183,9 @@ python -m videoflow knowledge list / show 02 / check
 主题托管模式 C：
 - `python -m videoflow mode theme_autopilot --project <项目>`
 - `python -m videoflow decision G01 "<方向摘要>" --reason "<选择理由>" --project <项目>`
-- `python -m videoflow review add G01 <创意/研究产物路径> pass --project <项目>`
-- `python -m videoflow review add G02 <脚本产物路径> fail --issue "<问题>" --project <项目>`
+- 先用 `artifact add <文件> --stage S01/S02/G01 --role Strategist` 登记 G01 审核目标；G02 脚本先用 `artifact add <文件> --stage S04 --role Writer` 登记。
+- `python -m videoflow review add G01 <已登记的创意/研究产物路径> pass --project <项目>`
+- `python -m videoflow review add G02 <已登记的脚本产物路径> fail --issue "<问题>" --project <项目>`
 - `python -m videoflow review status --project <项目>`
 
 内部审核独立于用户 G01/G02：G01 目标必须是研究/创意目录产物，G02 目标必须是脚本目录产物；审核记录绑定目标文件 SHA-256，文件发生变化后旧 pass 自动失效。C 模式下不能用 `gate G01/G02 pass` 冒充用户确认；进入 S03 前必须有有效 G01 pass，进入 S05 及之后阶段前必须有有效 G02 pass；进入 G03 前还必须完成 S08。G03 仍使用原来的用户 gate。当前 CLI 提供的是审核记录与放行基础机制，返工内容和复检安排仍由 Agent 按阶段规程执行，尚未实现完整自动调度。
