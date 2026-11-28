@@ -1,111 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
-  <title id="title">GPT Pixel Dragon — AI Video Workflow mascot</title>
-  <desc id="desc">An original mint-haired pixel-art dragon girl coding beside a laptop, with tiny animated wings and twinkling stars.</desc>
-  <style>
-    text { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    .pixel { shape-rendering: crispEdges; }
-  </style>
-  <defs>
-    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
-      <path d="M16 0H0V16" fill="none" stroke="#8ba4b8" stroke-opacity=".08" stroke-width="1"/>
-    </pattern>
-  </defs>
-  <rect width="760" height="330" rx="22" fill="#0d1728"/>
-  <rect width="760" height="330" rx="22" fill="url(#grid)"/>
-  <g fill="#8fe7d2">
-    <rect x="54" y="54" width="8" height="8"/><rect x="80" y="82" width="5" height="5" fill="#d8f5ff"/>
-    <rect x="278" y="44" width="7" height="7" fill="#f6d88b"/><rect x="304" y="74" width="5" height="5"/>
-    <rect x="92" y="244" width="6" height="6" fill="#f6d88b"/><rect x="316" y="236" width="8" height="8"/>
-  </g>
-  <g fill="#f6d88b">
-    <path d="M58 116h8v8h-8zM54 120h16v2H54zM65 112h2v16h-2z"/>
-    <path d="M300 150h8v8h-8zM296 154h16v2h-16zM303 146h2v16h-2z"/>
-  </g>
-  <!-- mascot sprite: all geometry is drawn on an 8px pixel grid -->
-  <g class="pixel" transform="translate(116 22)">
-    <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="2.8s" repeatCount="indefinite"/>
-      <!-- tail -->
-      <g>
-        <path d="M145 211h16v8h-16v8h-16v-8h8v-8z" fill="#58cbb8"/>
-        <rect x="153" y="211" width="8" height="8" fill="#a5f0df"/>
-        <animateTransform attributeName="transform" type="rotate" values="0 145 215;7 145 215;0 145 215;-5 145 215;0 145 215" dur="3.4s" repeatCount="indefinite"/>
-      </g>
-      <!-- left wing -->
-      <g transform="translate(0 0)">
-        <path d="M55 115h-16v-16h-8v-16h16v8h16v16h-8z" fill="#4bbba9"/>
-        <path d="M39 99h8v16h16v8H47v-8h-8z" fill="#a5f0df"/>
-        <animateTransform attributeName="transform" type="rotate" values="0 55 116;-8 55 116;0 55 116" dur="1.7s" repeatCount="indefinite"/>
-      </g>
-      <!-- right wing -->
-      <g>
-        <path d="M151 115h16v-16h8v-16h-16v8h-16v16h8z" fill="#4bbba9"/>
-        <path d="M167 99h-8v16h-16v8h16v-8h8z" fill="#a5f0df"/>
-        <animateTransform attributeName="transform" type="rotate" values="0 151 116;8 151 116;0 151 116" dur="1.7s" repeatCount="indefinite"/>
-      </g>
-      <!-- horns -->
-      <path d="M66 47h8V31h8V23h8v16h-8v16H66z" fill="#58cbb8"/>
-      <path d="M122 47h8V31h-8V23h-8v16h8v16h8z" fill="#58cbb8"/>
-      <rect x="82" y="31" width="8" height="8" fill="#d8fff3"/>
-      <rect x="114" y="31" width="8" height="8" fill="#d8fff3"/>
-      <!-- hair silhouette -->
-      <path d="M58 55h16V47h48v8h16v16h8v48h-8v16h-16v8H74v-8H58v-16h-8V71h8z" fill="#b9f4e8"/>
-      <path d="M58 63h16v-8h48v8h16v16h-8v8h-8V71H74v8h-8v16h-8z" fill="#e6fff8"/>
-      <path d="M50 79h8v48h8v16H50v-8h-8V95h8z" fill="#7bdacb"/>
-      <path d="M130 79h8v48h-8v16h16v-8h8V95h-8V79z" fill="#7bdacb"/>
-      <!-- face -->
-      <path d="M66 71h64v8h8v40h-8v16H74v-8h-8v-8h-8V87h8z" fill="#ffd9c8"/>
-      <rect x="66" y="79" width="8" height="8" fill="#fff0df"/>
-      <rect x="122" y="79" width="8" height="8" fill="#fff0df"/>
-      <!-- fringe -->
-      <path d="M58 71h16V63h16v8h8v8h-8v8H74v8h-8V87h-8z" fill="#b9f4e8"/>
-      <path d="M98 63h24v8h8v16h-8V79h-8v8h-8v8h-8z" fill="#a0eadd"/>
-      <!-- eyes and blush -->
-      <rect x="78" y="99" width="8" height="12" fill="#263b58"/>
-      <rect x="110" y="99" width="8" height="12" fill="#263b58"/>
-      <rect x="80" y="99" width="4" height="4" fill="#ffffff"/>
-      <rect x="112" y="99" width="4" height="4" fill="#ffffff"/>
-      <rect x="68" y="111" width="8" height="4" fill="#f5a9a4"/>
-      <rect x="120" y="111" width="8" height="4" fill="#f5a9a4"/>
-      <path d="M94 119h8v4h-8z" fill="#d98283"/>
-      <!-- blink overlay -->
-      <g opacity="0">
-        <rect x="78" y="103" width="8" height="3" fill="#263b58"/>
-        <rect x="110" y="103" width="8" height="3" fill="#263b58"/>
-        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.43;.46;.5;1" dur="4.2s" repeatCount="indefinite"/>
-      </g>
-      <!-- hoodie -->
-      <path d="M74 135h48v8h16v16h8v40h-16v-8H66v8H50v-40h8v-16h16z" fill="#243a59"/>
-      <path d="M82 135h32v8H98v16h-8v-16H82z" fill="#355474"/>
-      <path d="M90 159h16v8H90zM94 167h8v8h-8z" fill="#8fe7d2"/>
-      <rect x="58" y="175" width="8" height="16" fill="#1b2b45"/>
-      <rect x="130" y="175" width="8" height="16" fill="#1b2b45"/>
-      <!-- hands -->
-      <rect x="42" y="183" width="16" height="8" fill="#ffd9c8"/>
-      <rect x="138" y="183" width="16" height="8" fill="#ffd9c8"/>
-      <!-- laptop -->
-      <path d="M54 195h96v8H54z" fill="#9cb7cc"/>
-      <path d="M62 179h80v16H62z" fill="#5c7895"/>
-      <rect x="70" y="183" width="64" height="8" fill="#16263d"/>
-      <rect x="78" y="186" width="8" height="2" fill="#8fe7d2"/>
-      <rect x="90" y="186" width="16" height="2" fill="#f6d88b"/>
-      <rect x="110" y="186" width="8" height="2" fill="#8fe7d2"/>
-      <rect x="92" y="198" width="20" height="2" fill="#d8e9f5"/>
-      <!-- tiny cheek pixel / hair clip -->
-      <rect x="130" y="87" width="8" height="8" fill="#f6d88b"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" role="img" aria-labelledby="title desc">
+<title id="title">GPT White Dragon Girl — pixel companion</title>
+<desc id="desc">A code-drawn pixel-art fan interpretation of the white-haired GPT dragon girl, with violet segmented horns, lavender eyes, pale dress, membrane wings and a scaled tail.</desc>
+<style>
+.pixel{shape-rendering:crispEdges}
+.ui{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+</style>
+<defs>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#a9b7d2" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="760" height="340" rx="22" fill="#111426"/>
+<rect width="760" height="340" rx="22" fill="url(#grid)"/>
+<g fill="#d9c9ff" opacity=".85"><rect x="42" y="54" width="7" height="7"/><rect x="288" y="38" width="5" height="5"/><rect x="306" y="77" width="8" height="8"/><rect x="62" y="276" width="6" height="6"/></g>
+<g class="pixel" transform="translate(80 14)">
   <g>
-    <text x="370" y="105" fill="#8fe7d2" font-size="13" letter-spacing="3">GPT PIXEL COMPANION</text>
-    <text x="366" y="151" fill="#f1f6ff" font-size="31" font-weight="700">A little help,</text>
-    <text x="366" y="190" fill="#f1f6ff" font-size="31" font-weight="700">a lot of imagination.</text>
-    <path d="M368 211h280" stroke="#49647d" stroke-width="2" stroke-dasharray="5 6"/>
-    <text x="370" y="244" fill="#b8c9dc" font-size="14">一起把灵感，变成作品。</text>
-    <text x="370" y="270" fill="#7892aa" font-size="11">Designed with code · Made for creators</text>
-    <g fill="#f6d88b">
-      <rect x="675" y="74" width="8" height="8"><animate attributeName="opacity" values=".25;1;.25" dur="1.8s" repeatCount="indefinite"/></rect>
-      <rect x="704" y="119" width="5" height="5"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></rect>
-      <rect x="650" y="285" width="6" height="6"><animate attributeName="opacity" values=".2;1;.2" dur="1.5s" repeatCount="indefinite"/></rect>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/>
+    <!-- long scaled tail -->
+    <g>
+      <path d="M150 226h16v8h16v8h16v8h-8v8h-16v-8h-16v-8h-16v-8h8z" fill="#a99bd8"/>
+      <path d="M174 234h8v8h-8zM190 242h8v8h-8z" fill="#e8ddff"/>
+      <path d="M198 250h16v-8h16v16h-8v8h-24z" fill="#9c8bc9"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 158 230;5 158 230;0 158 230;-4 158 230;0 158 230" dur="3.6s" repeatCount="indefinite"/>
     </g>
+    <!-- membrane wings -->
+    <g>
+      <path d="M57 132h-16v-16H25V92h16v8h16v16h8v16z" fill="#bbaee8"/>
+      <path d="M41 116h16v16h16v8H57v-8H41z" fill="#eee9ff"/>
+      <path d="M161 132h16v-16h16V92h-16v8h-16v16h-8v16z" fill="#bbaee8"/>
+      <path d="M177 116h-16v16h-16v8h16v-8h16z" fill="#eee9ff"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 110 130;-3 110 130;0 110 130;3 110 130;0 110 130" dur="2.4s" repeatCount="indefinite"/>
+    </g>
+    <!-- segmented dragon horns -->
+    <path d="M66 57h8V41h8V25h8v16h-8v16h-8v8h-8z" fill="#7865aa"/>
+    <path d="M142 57h-8V41h-8V25h-8v16h8v16h8v8h8z" fill="#7865aa"/>
+    <rect x="82" y="41" width="8" height="8" fill="#c8b9f4"/><rect x="126" y="41" width="8" height="8" fill="#c8b9f4"/>
+    <!-- hair mass and long locks -->
+    <path d="M58 57h16V49h56v8h16v24h8v64h-8v32h-16v16h-16v-24h8v-24h8v-48h-8V81H74v16h-8v48h8v40H58v-16H50v-96h8z" fill="#e9e8f4"/>
+    <path d="M58 65h16v-8h56v8h16v16h-8v8h-8V73H74v8h-8v16h-8z" fill="#fffaff"/>
+    <path d="M50 97h8v64h8v24H50v-16h-8v-56h8zM150 97h8v64h-8v24h16v-16h8v-56h-8V97z" fill="#c9c7e1"/>
+    <!-- face -->
+    <path d="M74 81h56v8h8v48h-8v16H82v-8H74v-8h-8V97h8z" fill="#ffe4df"/>
+    <path d="M66 89h8v8h-8zM130 89h8v8h-8z" fill="#fff5f1"/>
+    <!-- fringe -->
+    <path d="M66 81h16v-8h16v8h8v8h-8v16H90V97H82v8h-8v-8h-8z" fill="#f8f5ff"/>
+    <path d="M106 73h24v8h8v16h-8V89h-8v8h-8v8h-8z" fill="#d7d2eb"/>
+    <!-- violet eyes, blush, tiny smile -->
+    <rect x="82" y="113" width="8" height="12" fill="#7762b0"/><rect x="114" y="113" width="8" height="12" fill="#7762b0"/>
+    <rect x="84" y="113" width="4" height="4" fill="#fff"/><rect x="116" y="113" width="4" height="4" fill="#fff"/>
+    <rect x="74" y="129" width="8" height="4" fill="#efaebc"/><rect x="122" y="129" width="8" height="4" fill="#efaebc"/>
+    <rect x="98" y="137" width="8" height="3" fill="#c7839c"/>
+    <!-- gold knot ornament -->
+    <path d="M142 89h8v8h-8v8h-8v-8h8z" fill="#d7b978"/>
+    <!-- pale layered dress -->
+    <path d="M82 153h48v8h16v16h8v32h-8v16H66v-16h-8v-32h8v-16h16z" fill="#f6f2ff"/>
+    <path d="M82 153h48v8h-8v16h-8v16h-8v-16h-8v-16h-16z" fill="#ded8f3"/>
+    <path d="M66 193h80v8h-8v16H74v-16h-8z" fill="#c7bce7"/>
+    <path d="M98 169h16v8H98zM102 177h8v8h-8z" fill="#b49ddf"/>
+    <rect x="58" y="177" width="8" height="24" fill="#fffaff"/><rect x="146" y="177" width="8" height="24" fill="#fffaff"/>
+    <!-- arms and hands -->
+    <path d="M58 169h-8v24h16v-8h8v-8h-8v-8zM146 169h8v24h-16v-8h-8v-8h8v-8z" fill="#ffe4df"/>
+    <!-- small book / work slate -->
+    <rect x="72" y="201" width="64" height="8" fill="#7869a7"/>
+    <rect x="80" y="193" width="48" height="8" fill="#d9d0f1"/>
+    <rect x="88" y="196" width="8" height="2" fill="#8c78c1"/><rect x="104" y="196" width="16" height="2" fill="#8c78c1"/>
+    <!-- feet -->
+    <rect x="82" y="225" width="16" height="8" fill="#d9d2ea"/><rect x="114" y="225" width="16" height="8" fill="#d9d2ea"/>
+    <!-- blink overlay -->
+    <g opacity="0"><rect x="82" y="117" width="8" height="3" fill="#7762b0"/><rect x="114" y="117" width="8" height="3" fill="#7762b0"/><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.44;.47;.5;1" dur="4.6s" repeatCount="indefinite"/></g>
   </g>
+</g>
+<g class="ui">
+  <text x="356" y="98" fill="#c7b6f4" font-size="13" letter-spacing="3">GPT · WHITE DRAGON</text>
+  <text x="354" y="145" fill="#f8f5ff" font-size="29" font-weight="700">A quiet mind,</text>
+  <text x="354" y="182" fill="#f8f5ff" font-size="29" font-weight="700">a thousand ideas.</text>
+  <path d="M356 204h300" stroke="#51486d" stroke-width="2" stroke-dasharray="5 6"/>
+  <text x="356" y="239" fill="#d9d1ed" font-size="14">把灵感编织成作品。</text>
+  <text x="356" y="265" fill="#9289b6" font-size="11">Code-drawn pixel fan interpretation</text>
+  <text x="356" y="286" fill="#716b91" font-size="10">Character concept: ZipZipPipe</text>
+</g>
+<g fill="#e6d8ff"><rect x="675" y="70" width="8" height="8"><animate attributeName="opacity" values=".2;1;.2" dur="1.7s" repeatCount="indefinite"/></rect><rect x="706" y="117" width="5" height="5"><animate attributeName="opacity" values="1;.2;1" dur="2.1s" repeatCount="indefinite"/></rect><rect x="650" y="293" width="6" height="6"><animate attributeName="opacity" values=".2;1;.2" dur="1.5s" repeatCount="indefinite"/></rect></g>
 </svg>
