@@ -102,8 +102,6 @@ def audit_scene_html(path: Path) -> dict:
         parser.errors.append("禁止 CSS 自动动画、过渡和导入；运动必须由 render(t) 驱动")
     if _EXTERNAL_URL.search(html):
         parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
-    if re.search(r"\b(animation|transition)\s*:", html, re.IGNORECASE):
-        parser.errors.append("禁止 CSS 自动动画/过渡；运动必须由 render(t) 驱动")
     script = "\n".join(parser.scripts)
     match = _FORBIDDEN_JS.search(script)
     if match:
