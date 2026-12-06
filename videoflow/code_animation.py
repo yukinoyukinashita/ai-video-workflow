@@ -57,6 +57,8 @@ class _SceneHTML(HTMLParser):
         tag = tag.lower()
         if tag in {"iframe", "frame", "object", "embed", "base", "portal"}:
             self.errors.append(f"禁止的 HTML 元素：<{tag}>")
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "refresh":
+            self.errors.append("禁止 meta refresh 页面跳转")
         if tag == "script":
             if attrs.get("src"):
                 self.errors.append("禁止外部 script src；场景必须自包含")
