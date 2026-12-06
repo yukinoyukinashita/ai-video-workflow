@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/initialization-autopilot-adapters
+      - feat/dsh-motion-code-animation
   pull_request:
     branches:
       - main
