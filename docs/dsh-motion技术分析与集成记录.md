@@ -4,7 +4,7 @@
 > 上游：[`cogito0823/dsh-motion`](https://github.com/cogito0823/dsh-motion)  
 > 检查版本：`v0.14.7`（上游 package.json）  
 > 本记录对应分支：`feat/dsh-motion-code-animation`  
-> 状态：**完成源码分析与工作流规程接入；独立 HTML 动画执行后端仍为 Pending，不能宣称已可运行。**
+> 状态：**完成源码分析、规程接入与独立渲染开发原型；生产后端仍为 Pending，未完成真实端到端验证。**
 
 ## 1. 项目定位与纠错
 
@@ -75,11 +75,11 @@ dsh-motion 是 DeepSeek Harness 插件，但它的核心并不是 Manim/Python �
 
 **仍未实现**
 - 没有把 dsh-motion 整个 npm 包或 DSH 插件复制进来。
-- 没有新增可执行的 HTML/Canvas 代码动画后端或标记任何新能力为 Ready。
+- 已新增开发原型 `videoflow/code_animation.py`、显式 allow-list handler、Pending manifest 和静态预检测试；该原型尚未获得生产可用资格，也没有任何新能力被标记为 Ready。
 - 没有安装 Chrome、FFmpeg、npm/Python 依赖，也没有在用户机器执行渲染。
 - 没有端到端验证 Agent 生成 HTML 场景的隔离执行。
 
-下一步只有在安全执行方案确定后，才实现独立后端并添加显式 allow-list handler、Pending manifest、真实 smoke render 和测试。未通过真实渲染验证前，能力状态必须保持 Pending。
+当前原型只支持自包含 HTML，使用 Chromium sandbox、浏览器请求拦截、CDP 脚本超时和有限帧预算。静态审计不等于完备 JS 安全分析，浏览器请求拦截不等于 OS 网络隔离。下一步应先在 Windows 目标环境运行新增测试与真实 smoke render，再补齐跨平台进程树回收、资源硬配额和安全审查；完成前 manifest 与能力状态必须保持 Pending。
 
 ## 7. 上游关键源码
 
