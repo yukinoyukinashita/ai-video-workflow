@@ -201,7 +201,13 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         local = Path(__file__).resolve().parent.parent / "tools" / "bin" / "ffmpeg.exe"
         ffmpeg = str(local) if local.is_file() else None
     if not ffmpeg:
-        raise VideoflowError("找不到 FFmpeg；请安装 FFmpeg 或配置项目 tools/bin/ffmpeg.exe")
+        try:
+            import imageio_ffmpeg
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+        except (ImportError, RuntimeError):
+            ffmpeg = None
+    if not ffmpeg:
+        raise VideoflowError("找不到 FFmpeg；请安装 FFmpeg、imageio-ffmpeg 或配置项目 tools/bin/ffmpeg.exe")
 
     output = spec["output"]
     output.parent.mkdir(parents=True, exist_ok=True)
