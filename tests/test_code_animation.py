@@ -97,8 +97,10 @@ class TestCodeAnimationJob(unittest.TestCase):
         with self.assertRaises(VideoflowError):
             validate_code_animation_job(
                 self.root, self.job_file,
-                self.job(scenes=[{"id": "S01", "html": "scene.html", "duration": 15}],
-                          fps=30),
+                self.job(scenes=[
+                    {"id": "S01", "html": "scene.html", "duration": 8},
+                    {"id": "S02", "html": "scene.html", "duration": 8},
+                ], fps=30),
             )
 
     def test_unknown_job_fields_are_rejected(self):
