@@ -177,7 +177,7 @@ def validate_code_animation_job(project_root: Path, job_file: Path, job: dict) -
             raise VideoflowError(f"scenes[{index}].duration 必须大于 0 且不超过 {MAX_DURATION}s")
         total += float(duration)
         validated.append({"id": sid, "html": html_path, "duration": float(duration)})
-    frames = round(total * fps)
+    frames = sum(max(1, round(item["duration"] * fps)) for item in validated)
     if total > MAX_DURATION or frames > MAX_FRAMES:
         raise VideoflowError(f"总时长/帧数超限：{total:.2f}s / {frames} frames")
     output_value = job.get("output")
@@ -332,6 +332,19 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         stderr_log.close()
     if not output.is_file() or output.stat().st_size == 0:
         raise VideoflowError("渲染结束但未生成有效 MP4")
+    try:
+        decoded = subprocess.run(
+            [ffmpeg, "-hide_banner", "-v", "error", "-i", str(output), "-f", "null", "-"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        output.unlink(missing_ok=True)
+        raise VideoflowError("MP4 解码复检超过 30 秒") from None
+    if decoded.returncode != 0:
+        output.unlink(missing_ok=True)
+        detail = decoded.stderr.decode("utf-8", "replace")[-2000:]
+        raise VideoflowError(f"MP4 解码复检失败：{detail}")
     report = {
         "status": "success", "provider": "code_animation",
         "resolution": f"{spec['width']}x{spec['height']}", "fps": spec["fps"],
