@@ -1,6 +1,6 @@
 # S06C 代码动画（可选生产路线）
 
-> 状态：**规程已建立；执行后端 Pending，当前不可作为已验证工具调用。**  
+> 状态：**已提交开发原型；生产执行仍 Pending，当前不可作为已验证工具调用。**  
 > 上游参考：[cogito0823/dsh-motion](https://github.com/cogito0823/dsh-motion)  
 > 归属：S06 素材与镜头生成 / S06R 渲染合成的可选路线。不是新的强制阶段，不改变 S06R 的状态机兼容性。
 
@@ -85,3 +85,16 @@ Agent 生成的 HTML/JavaScript 是不可信代码。不得直接在主工作流
 当前仓库的 `video_engine` 是模板化 HTML/Playwright 渲染器，不等同于任意时间驱动的 HTML/Canvas 场景引擎；`tools/render/` 有 Python `frame(t)` 模式，但现有镜头实现仍有项目专用依赖。两者都不能被误报为 dsh-motion 兼容后端。
 
 在独立后端、安全隔离、allow-list handler、真实 smoke render 和自动化测试完成前，本规程仅用于设计和人工策划，不能将 `code_animation` 标记为 Ready。
+
+
+## 当前原型实现（开发验证阶段）
+
+仓库新增 `videoflow/code_animation.py`，通过独立的 `builtin.code_animation` allow-list handler 接入适配器执行器，并提供 `adapters/code_animation.manifest.json`（默认 Pending）。当前原型具备：
+
+- job 输入：标题、画幅、帧率、输出路径与场景列表；每个场景指定项目内 HTML 文件、唯一 ID 和时长。
+- 静态预检：UTF-8/文件大小、场景入口、外部资源、网络/存储/Worker/计时器/墙钟/随机 API、CSS 自动动画、路径越界、总时长/帧数上限。
+- 渲染：Playwright Chromium 启用 sandbox；场景逐个使用新页面；浏览器请求全部拦截；CDP 对脚本执行设置超时；JPEG 帧流输入 FFmpeg。
+- 限制：最大 1920×1080、30fps、总时长 15 秒、450 帧、12 个场景；仅支持自包含 HTML，不支持本地图片/字体/音视频引用。
+- 报告：输出 `<output_stem>_code_animation/render_report.json`，包含场景审计与渲染摘要。
+
+**重要：原型并不等于安全沙箱。** 静态审计是保守的语法筛查，不是完备 JavaScript 安全分析；浏览器请求拦截也不等同于 OS 网络隔离。当前尚未建立跨平台的进程树回收、CPU/内存/磁盘硬配额，也未完成真实 Chromium/FFmpeg smoke render。因此 manifest 与能力状态必须保持 Pending，不能作为生产路线调用。真实渲染前还需完成运行时隔离审查、自动化测试和目标环境 smoke render。
