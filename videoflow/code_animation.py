@@ -98,6 +98,8 @@ def audit_scene_html(path: Path) -> dict:
     except Exception as exc:
         raise VideoflowError(f"HTML 解析失败：{exc}") from None
 
+    if re.search(r"@import\\b|@keyframes\\b|\\b(animation(?:-[a-z-]+)?|transition(?:-[a-z-]+)?)\\s*:", html, re.IGNORECASE):
+        parser.errors.append("禁止 CSS 自动动画、过渡和导入；运动必须由 render(t) 驱动")
     if _EXTERNAL_URL.search(html):
         parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
     if re.search(r"\b(animation|transition)\s*:", html, re.IGNORECASE):
@@ -215,8 +217,13 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
            "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(spec["fps"]),
            "-i", "pipe:0", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
            "-movflags", "+faststart", str(output)]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.PIPE)
+    stderr_log = tempfile.TemporaryFile()
+    try:
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                stderr=stderr_log)
+    except OSError as exc:
+        stderr_log.close()
+        raise VideoflowError(f"无法启动 FFmpeg：{exc}") from None
     started = time.monotonic()
     frame_count = 0
     audit = []
@@ -242,7 +249,14 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         raise VideoflowError("禁止外部 script src")
                     clean = re.sub(r"<script(?:\s[^>]*)?>[\s\S]*?</script\s*>", "", html, flags=re.I)
                     csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\';">'
-                    await page.set_content(csp + clean, wait_until="domcontentloaded")
+                    if re.search(r"<head\\b[^>]*>", clean, re.I):
+                        clean = re.sub(r"(<head\\b[^>]*>)", r"\\1" + csp, clean, count=1, flags=re.I)
+                    else:
+                        clean = csp + clean
+                    await asyncio.wait_for(
+                        page.set_content(clean, wait_until="domcontentloaded"),
+                        timeout=READY_TIMEOUT_SECONDS,
+                    )
                     session = await context.new_cdp_session(page)
                     await session.send("Runtime.enable")
                     for script in scripts:
@@ -273,26 +287,51 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         })
                         if result.get("exceptionDetails"):
                             raise VideoflowError(f"{scene['id']} 在 t={t:.3f}s 渲染失败或超时")
-                        jpeg = await page.screenshot(type="jpeg", quality=85, animations="disabled")
-                        proc.stdin.write(jpeg)
+                        jpeg = await asyncio.wait_for(
+                            page.screenshot(type="jpeg", quality=85, animations="disabled"),
+                            timeout=10,
+                        )
+                        if proc.poll() is not None:
+                            raise VideoflowError("FFmpeg 在帧写入前意外退出")
+                        try:
+                            proc.stdin.write(jpeg)
+                        except (BrokenPipeError, OSError):
+                            raise VideoflowError("向 FFmpeg 写入视频帧失败；请检查 FFmpeg 编码器和输出路径") from None
                         frame_count += 1
                         if frame_count > MAX_FRAMES or time.monotonic() - started > 180:
                             raise VideoflowError("渲染超过帧数或墙钟时间上限")
                     await session.detach()
                     await page.close()
                 proc.stdin.close()
-                stderr = proc.stderr.read().decode("utf-8", "replace")
-                code = proc.wait(timeout=30)
+                try:
+                    code = proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    raise VideoflowError("FFmpeg 在关闭输入后 30 秒内未结束") from None
+                stderr_log.seek(0, 2)
+                size = stderr_log.tell()
+                stderr_log.seek(max(0, size - 4000))
+                stderr = stderr_log.read().decode("utf-8", "replace")
                 if code != 0:
-                    raise VideoflowError(f"FFmpeg 编码失败：{stderr[-2000:]}")
+                    raise VideoflowError(f"FFmpeg 编码失败（退出码 {code}）：{stderr[-2000:]}")
             finally:
                 await browser.close()
     except Exception:
+        try:
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.close()
+        except OSError:
+            pass
         if proc.poll() is None:
-            proc.kill()
-            proc.wait()
+            try:
+                proc.terminate()
+                proc.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                proc.kill()
+                proc.wait(timeout=5)
         output.unlink(missing_ok=True)
         raise
+    finally:
+        stderr_log.close()
     if not output.is_file() or output.stat().st_size == 0:
         raise VideoflowError("渲染结束但未生成有效 MP4")
     report = {
