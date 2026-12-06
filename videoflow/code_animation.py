@@ -24,6 +24,7 @@ MAX_SCENES = 12
 MAX_DURATION = 15.0
 MAX_FPS = 30
 MAX_FRAMES = 450
+MAX_OUTPUT_BYTES = 256 * 1024 * 1024
 MAX_WIDTH = 1920
 MAX_HEIGHT = 1080
 SCRIPT_TIMEOUT_MS = 1500
@@ -214,7 +215,7 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(spec["fps"]),
            "-i", "pipe:0", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-           "-movflags", "+faststart", str(output)]
+           "-movflags", "+faststart", "-fs", str(MAX_OUTPUT_BYTES), str(output)]
     stderr_log = tempfile.TemporaryFile()
     try:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
@@ -298,6 +299,8 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         frame_count += 1
                         if frame_count > MAX_FRAMES or time.monotonic() - started > 180:
                             raise VideoflowError("渲染超过帧数或墙钟时间上限")
+                        if output.exists() and output.stat().st_size > MAX_OUTPUT_BYTES:
+                            raise VideoflowError("渲染输出超过 256 MiB 磁盘预算")
                     await session.detach()
                     await page.close()
                 proc.stdin.close()
@@ -332,6 +335,9 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         stderr_log.close()
     if not output.is_file() or output.stat().st_size == 0:
         raise VideoflowError("渲染结束但未生成有效 MP4")
+    if output.stat().st_size > MAX_OUTPUT_BYTES:
+        output.unlink(missing_ok=True)
+        raise VideoflowError("MP4 超过 256 MiB 磁盘预算")
     try:
         decoded = subprocess.run(
             [ffmpeg, "-hide_banner", "-v", "error", "-i", str(output), "-f", "null", "-"],
@@ -352,7 +358,9 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         "output": str(output), "audit": audit,
         "elapsed_seconds": round(time.monotonic() - started, 2),
         "security": {"chromium_sandbox": True, "network_requests": "blocked",
-                     "external_resources": "rejected", "limits": "enforced"},
+                     "external_resources": "rejected", "job_limits": "enforced",
+                     "output_size_limit_bytes": MAX_OUTPUT_BYTES,
+                     "os_cpu_memory_quotas": "not_enforced"},
     }
     write_text(report_dir / "render_report.json", json.dumps(report, ensure_ascii=False, indent=2))
     return report
