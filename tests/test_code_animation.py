@@ -53,6 +53,15 @@ class TestCodeAnimationAudit(unittest.TestCase):
         with self.assertRaises(VideoflowError):
             audit_scene_html(self.scene)
 
+    def test_rejects_css_keyframes_and_imports(self):
+        self.scene.write_text(
+            "<style>@import 'theme.css'; @keyframes pulse {from{opacity:0}to{opacity:1}}</style>"
+            "<script>window.render=t=>{};window.__ready=true;</script>",
+            encoding="utf-8",
+        )
+        with self.assertRaises(VideoflowError):
+            audit_scene_html(self.scene)
+
     def test_rejects_missing_scene_contract(self):
         self.scene.write_text("<p>no script</p>", encoding="utf-8")
         with self.assertRaises(VideoflowError):
