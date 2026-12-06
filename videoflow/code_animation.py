@@ -222,9 +222,9 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                     accept_downloads=False, java_script_enabled=True,
                 )
                 await context.route("**/*", lambda route: route.abort())
-                page = await context.new_page()
-                page.set_default_timeout(READY_TIMEOUT_SECONDS * 1000)
                 for scene in spec["scenes"]:
+                    page = await context.new_page()
+                    page.set_default_timeout(READY_TIMEOUT_SECONDS * 1000)
                     audit.append(audit_scene_html(scene["html"]))
                     html = scene["html"].read_text(encoding="utf-8")
                     # Remove inline scripts from document parsing, then execute
@@ -271,6 +271,7 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         if frame_count > MAX_FRAMES or time.monotonic() - started > 180:
                             raise VideoflowError("渲染超过帧数或墙钟时间上限")
                     await session.detach()
+                    await page.close()
                 proc.stdin.close()
                 stderr = proc.stderr.read().decode("utf-8", "replace")
                 code = proc.wait(timeout=30)
