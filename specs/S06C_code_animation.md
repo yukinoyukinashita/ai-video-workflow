@@ -97,4 +97,4 @@ Agent 生成的 HTML/JavaScript 是不可信代码。不得直接在主工作流
 - 限制：最大 1920×1080、30fps、总时长 15 秒、450 帧、12 个场景；仅支持自包含 HTML，不支持本地图片/字体/音视频引用。
 - 报告：输出 `<output_stem>_code_animation/render_report.json`，包含场景审计与渲染摘要。
 
-**重要：原型并不等于安全沙箱。** 静态审计是保守的语法筛查，不是完备 JavaScript 安全分析；浏览器请求拦截也不等同于 OS 网络隔离。当前尚未建立跨平台的进程树回收、CPU/内存/磁盘硬配额，也未完成真实 Chromium/FFmpeg smoke render。因此 manifest 与能力状态必须保持 Pending，不能作为生产路线调用。11 项静态预检/job 校验测试已在 Windows CI 通过；真实 Chromium sandbox + CDP + FFmpeg smoke render 也已在 Windows CI 成功，输出 640×360、10fps、1 秒、10 帧 MP4。该 smoke test 只验证受控自包含示例，不代表任意 Agent 生成场景已安全。生产启用前仍需完成运行时隔离审查、跨平台进程树回收和 CPU/内存/磁盘硬配额。
+**重要：原型并不等于安全沙箱。** 静态审计是保守的语法筛查，不是完备 JavaScript 安全分析；浏览器请求拦截也不等同于 OS 网络隔离。当前尚未建立跨平台的进程树回收、CPU/内存/磁盘硬配额，也未完成真实 Chromium/FFmpeg smoke render。因此 manifest 与能力状态必须保持 Pending，不能作为生产路线调用。12 项静态预检/job 校验测试已在 Windows CI 通过；真实 Chromium sandbox + CDP + FFmpeg smoke render 也已在 Windows CI 成功，输出 640×360、10fps、1 秒、10 帧 MP4，并通过 FFmpeg 解码复检。总帧数预算按逐场景实际取整后的帧数累加，防止多场景取整后超过上限。该 smoke test 只验证受控自包含示例，不代表任意 Agent 生成场景已安全。生产启用前仍需完成运行时隔离审查、跨平台进程树回收和 CPU/内存/磁盘硬配额。
