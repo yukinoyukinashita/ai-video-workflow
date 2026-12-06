@@ -112,6 +112,17 @@ class TestCodeAnimationJob(unittest.TestCase):
                 ], fps=30),
             )
 
+    def test_per_scene_frame_rounding_cannot_exceed_global_budget(self):
+        scenes = [
+            {"id": f"S{i:02d}", "html": "scene.html", "duration": 1.25}
+            for i in range(12)
+        ]
+        with self.assertRaises(VideoflowError):
+            validate_code_animation_job(
+                self.root, self.job_file,
+                self.job(scenes=scenes, fps=30),
+            )
+
     def test_unknown_job_fields_are_rejected(self):
         with self.assertRaises(VideoflowError):
             validate_code_animation_job(self.root, self.job_file, self.job(command="python"))
