@@ -62,6 +62,23 @@ class TestCodeAnimationAudit(unittest.TestCase):
         with self.assertRaises(VideoflowError):
             audit_scene_html(self.scene)
 
+    def test_rejects_location_navigation(self):
+        self.scene.write_text(
+            "<script>window.render=t=>{location='file:///C:/secret.txt'};window.__ready=true;</script>",
+            encoding="utf-8",
+        )
+        with self.assertRaises(VideoflowError):
+            audit_scene_html(self.scene)
+
+    def test_rejects_meta_refresh_navigation(self):
+        self.scene.write_text(
+            '<meta http-equiv="refresh" content="0;url=file:///C:/secret.txt">'
+            "<script>window.render=t=>{};window.__ready=true;</script>",
+            encoding="utf-8",
+        )
+        with self.assertRaises(VideoflowError):
+            audit_scene_html(self.scene)
+
     def test_rejects_missing_scene_contract(self):
         self.scene.write_text("<p>no script</p>", encoding="utf-8")
         with self.assertRaises(VideoflowError):
