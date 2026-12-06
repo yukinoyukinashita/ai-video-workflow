@@ -98,7 +98,7 @@ def audit_scene_html(path: Path) -> dict:
     except Exception as exc:
         raise VideoflowError(f"HTML 解析失败：{exc}") from None
 
-    if re.search(r"@import\\b|@keyframes\\b|\\b(animation(?:-[a-z-]+)?|transition(?:-[a-z-]+)?)\\s*:", html, re.IGNORECASE):
+    if re.search(r"@import\b|@keyframes\b|\b(animation(?:-[a-z-]+)?|transition(?:-[a-z-]+)?)\s*:", html, re.IGNORECASE):
         parser.errors.append("禁止 CSS 自动动画、过渡和导入；运动必须由 render(t) 驱动")
     if _EXTERNAL_URL.search(html):
         parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
@@ -249,8 +249,8 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         raise VideoflowError("禁止外部 script src")
                     clean = re.sub(r"<script(?:\s[^>]*)?>[\s\S]*?</script\s*>", "", html, flags=re.I)
                     csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\';">'
-                    if re.search(r"<head\\b[^>]*>", clean, re.I):
-                        clean = re.sub(r"(<head\\b[^>]*>)", r"\\1" + csp, clean, count=1, flags=re.I)
+                    if re.search(r"<head\b[^>]*>", clean, re.I):
+                        clean = re.sub(r"(<head\b[^>]*>)", r"\1" + csp, clean, count=1, flags=re.I)
                     else:
                         clean = csp + clean
                     await asyncio.wait_for(
