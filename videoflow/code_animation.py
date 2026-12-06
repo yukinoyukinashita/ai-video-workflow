@@ -35,9 +35,9 @@ _FORBIDDEN_JS = re.compile(
     r"\b(fetch|XMLHttpRequest|WebSocket|EventSource|WebTransport|"
     r"RTCPeerConnection|webkitRTCPeerConnection|Worker|SharedWorker|"
     r"ServiceWorker|importScripts|sendBeacon|openDatabase|"
-    r"localStorage|sessionStorage|indexedDB|document\.cookie|"
+    r"localStorage|sessionStorage|indexedDB|document\.cookie|Math\.random|crypto\.getRandomValues|"
     r"eval|Function|import\s*\(|setTimeout|setInterval|requestAnimationFrame|"
-    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date)\b",
+    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date|window\.open|location\.href)\b",
     re.IGNORECASE,
 )
 _EXTERNAL_URL = re.compile(r"""(?:https?:)?//|url\s*\(""", re.IGNORECASE)
@@ -100,6 +100,8 @@ def audit_scene_html(path: Path) -> dict:
 
     if _EXTERNAL_URL.search(html):
         parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
+    if re.search(r"\b(animation|transition)\s*:", html, re.IGNORECASE):
+        parser.errors.append("禁止 CSS 自动动画/过渡；运动必须由 render(t) 驱动")
     script = "\n".join(parser.scripts)
     match = _FORBIDDEN_JS.search(script)
     if match:
