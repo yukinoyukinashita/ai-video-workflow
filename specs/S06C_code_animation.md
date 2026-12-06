@@ -97,4 +97,4 @@ Agent 生成的 HTML/JavaScript 是不可信代码。不得直接在主工作流
 - 限制：最大 1920×1080、30fps、总时长 15 秒、450 帧、12 个场景；仅支持自包含 HTML，不支持本地图片/字体/音视频引用。
 - 报告：输出 `<output_stem>_code_animation/render_report.json`，包含场景审计与渲染摘要。
 
-**重要：原型并不等于安全沙箱。** 静态审计是保守的语法筛查，不是完备 JavaScript 安全分析；浏览器请求拦截也不等同于 OS 网络隔离。当前尚未建立跨平台的进程树回收、CPU/内存/磁盘硬配额，也未完成真实 Chromium/FFmpeg smoke render。因此 manifest 与能力状态必须保持 Pending，不能作为生产路线调用。真实渲染前还需完成运行时隔离审查、自动化测试和目标环境 smoke render。
+**重要：原型并不等于安全沙箱。** 静态审计是保守的语法筛查，不是完备 JavaScript 安全分析；浏览器请求拦截也不等同于 OS 网络隔离。当前尚未建立跨平台的进程树回收、CPU/内存/磁盘硬配额，也未完成真实 Chromium/FFmpeg smoke render。因此 manifest 与能力状态必须保持 Pending，不能作为生产路线调用。10 项静态预检/job 校验测试已在 Windows CI 通过；真实渲染前还需完成运行时隔离审查、目标环境 Chromium/FFmpeg smoke render，以及跨平台进程与资源限制验证。
