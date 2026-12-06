@@ -29,3 +29,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_tts_voice.py" -v
       - name: Run TTS adapter tests
         run: python -m unittest discover -s tests -p "test_tts_adapter.py" -v
+      - name: Run code animation preflight tests
+        run: python -m unittest discover -s tests -p "test_code_animation.py" -v
