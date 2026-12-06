@@ -2,8 +2,10 @@
 import asyncio
 import json
 import tempfile
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from videoflow.code_animation import _render_async
 
 
