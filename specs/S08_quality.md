@@ -50,3 +50,19 @@ python -m videoflow rework S07 --note "第 12 秒字幕遮住鸟" --by Critic
 python -m videoflow artifact add 08_Quality_Check/quality_report.md --stage S08 --role Critic --status reviewed
 python -m videoflow done S08 --note "九项通过，两处轻微问题已记录"
 ```
+
+
+## 代码动画的技术检查（适用时追加）
+
+当成片含有 S06C 生成的代码动画镜头时，除上述九项检查外，Critic 还应核对：
+
+| 检查 | 通过条件 | 失败处理 |
+| --- | --- | --- |
+| 场景确定性 | 同一镜头相同时间点重复渲染结果一致 | 回到 S06C 修复时间驱动逻辑 |
+| 首帧有效 | 首帧包含该镜头的核心信息，不是空白或未初始化状态 | 回到 S06C 修复首帧 |
+| 时间轴完整 | 实际帧数、帧率、时长与分镜/渲染 job 一致 | 回到 S06R 检查时间轴与编码 |
+| 空白帧 | 全片抽样没有非预期空白帧 | 定位镜头并返工 |
+| 画面规格 | 分辨率、画幅、CFR、编码符合项目交付规格 | 回到 S06R |
+| 运行隔离 | 场景无外网请求、无项目外文件访问；审计报告通过 | 立即停止该后端，不得交付 |
+
+机器检查只能证明可验证的技术事实，不代替 Critic 对科学准确性、视觉表达和叙事节奏的判断。代码动画的安全要求以 `specs/S06C_code_animation.md` 为准。

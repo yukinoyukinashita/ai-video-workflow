@@ -1,0 +1,47 @@
+{
+  "adapter_id": "builtin.code_animation",
+  "provider": "code_animation",
+  "capability": "code_animation",
+  "status": "pending",
+  "runtime": {
+    "kind": "local_command",
+    "entrypoint": "videoflow.code_animation"
+  },
+  "operations": {
+    "render": {
+      "input_schema": {
+        "job_path": "project-relative path to code animation job JSON",
+        "overwrite": "boolean"
+      },
+      "output_schema": {
+        "status": "success|failed",
+        "outputs": "project-relative MP4 artifact paths",
+        "render_report": "resolution, fps, frames, duration and audit summary"
+      }
+    }
+  },
+  "cost": {
+    "may_incur_cost": false,
+    "requires_confirmation": false
+  },
+  "constraints": {
+    "execution": "local",
+    "requires_playwright": true,
+    "requires_chromium": true,
+    "requires_chromium_sandbox": true,
+    "requires_ffmpeg": true,
+    "network_required_for_render": false,
+    "self_contained_html_only": true,
+    "max_resolution": "1920x1080",
+    "max_fps": 30,
+    "max_total_duration_seconds": 15,
+    "max_frames": 450,
+    "max_output_bytes": 268435456
+  },
+  "verification": {
+    "verified_at": null,
+    "method": null,
+    "notes": null
+  },
+  "notes": "Development prototype only. Remains Pending: run tests, real Chromium/FFmpeg smoke render, and a separate security review before enabling."
+}

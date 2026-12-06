@@ -24,6 +24,7 @@ MAX_SCENES = 12
 MAX_DURATION = 15.0
 MAX_FPS = 30
 MAX_FRAMES = 450
+MAX_OUTPUT_BYTES = 256 * 1024 * 1024
 MAX_WIDTH = 1920
 MAX_HEIGHT = 1080
 SCRIPT_TIMEOUT_MS = 1500
@@ -37,7 +38,7 @@ _FORBIDDEN_JS = re.compile(
     r"ServiceWorker|importScripts|sendBeacon|openDatabase|"
     r"localStorage|sessionStorage|indexedDB|document\.cookie|Math\.random|crypto\.getRandomValues|"
     r"eval|Function|import\s*\(|setTimeout|setInterval|requestAnimationFrame|"
-    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date|window\.open|location\.href)\b",
+    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date|window\.open|window\.opener|window\.parent|window\.top|location)\b",
     re.IGNORECASE,
 )
 _EXTERNAL_URL = re.compile(r"""(?:https?:)?//|url\s*\(""", re.IGNORECASE)
@@ -56,6 +57,8 @@ class _SceneHTML(HTMLParser):
         tag = tag.lower()
         if tag in {"iframe", "frame", "object", "embed", "base", "portal"}:
             self.errors.append(f"禁止的 HTML 元素：<{tag}>")
+        if tag == "meta" and attrs.get("http-equiv", "").lower() == "refresh":
+            self.errors.append("禁止 meta refresh 页面跳转")
         if tag == "script":
             if attrs.get("src"):
                 self.errors.append("禁止外部 script src；场景必须自包含")
@@ -98,10 +101,10 @@ def audit_scene_html(path: Path) -> dict:
     except Exception as exc:
         raise VideoflowError(f"HTML 解析失败：{exc}") from None
 
-    if _EXTERNAL_URL.search(html):
-        parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
     if re.search(r"@import\b|@keyframes\b|\b(animation(?:-[a-z-]+)?|transition(?:-[a-z-]+)?)\s*:", html, re.IGNORECASE):
         parser.errors.append("禁止 CSS 自动动画、过渡和导入；运动必须由 render(t) 驱动")
+    if _EXTERNAL_URL.search(html):
+        parser.errors.append("检测到 URL 或 CSS url()；仅允许内嵌 data URI 资源")
     script = "\n".join(parser.scripts)
     match = _FORBIDDEN_JS.search(script)
     if match:
@@ -177,7 +180,7 @@ def validate_code_animation_job(project_root: Path, job_file: Path, job: dict) -
             raise VideoflowError(f"scenes[{index}].duration 必须大于 0 且不超过 {MAX_DURATION}s")
         total += float(duration)
         validated.append({"id": sid, "html": html_path, "duration": float(duration)})
-    frames = round(total * fps)
+    frames = sum(max(1, round(item["duration"] * fps)) for item in validated)
     if total > MAX_DURATION or frames > MAX_FRAMES:
         raise VideoflowError(f"总时长/帧数超限：{total:.2f}s / {frames} frames")
     output_value = job.get("output")
@@ -201,14 +204,20 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         local = Path(__file__).resolve().parent.parent / "tools" / "bin" / "ffmpeg.exe"
         ffmpeg = str(local) if local.is_file() else None
     if not ffmpeg:
-        raise VideoflowError("找不到 FFmpeg；请安装 FFmpeg 或配置项目 tools/bin/ffmpeg.exe")
+        try:
+            import imageio_ffmpeg
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+        except (ImportError, RuntimeError):
+            ffmpeg = None
+    if not ffmpeg:
+        raise VideoflowError("找不到 FFmpeg；请安装 FFmpeg、imageio-ffmpeg 或配置项目 tools/bin/ffmpeg.exe")
 
     output = spec["output"]
     output.parent.mkdir(parents=True, exist_ok=True)
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(spec["fps"]),
            "-i", "pipe:0", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-           "-movflags", "+faststart", str(output)]
+           "-movflags", "+faststart", "-fs", str(MAX_OUTPUT_BYTES), str(output)]
     stderr_log = tempfile.TemporaryFile()
     try:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
@@ -292,6 +301,8 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
                         frame_count += 1
                         if frame_count > MAX_FRAMES or time.monotonic() - started > 180:
                             raise VideoflowError("渲染超过帧数或墙钟时间上限")
+                        if output.exists() and output.stat().st_size > MAX_OUTPUT_BYTES:
+                            raise VideoflowError("渲染输出超过 256 MiB 磁盘预算")
                     await session.detach()
                     await page.close()
                 proc.stdin.close()
@@ -314,10 +325,10 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         except OSError:
             pass
         if proc.poll() is None:
-            proc.terminate()
             try:
+                proc.terminate()
                 proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
+            except (OSError, subprocess.TimeoutExpired):
                 proc.kill()
                 proc.wait(timeout=5)
         output.unlink(missing_ok=True)
@@ -326,6 +337,22 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         stderr_log.close()
     if not output.is_file() or output.stat().st_size == 0:
         raise VideoflowError("渲染结束但未生成有效 MP4")
+    if output.stat().st_size > MAX_OUTPUT_BYTES:
+        output.unlink(missing_ok=True)
+        raise VideoflowError("MP4 超过 256 MiB 磁盘预算")
+    try:
+        decoded = subprocess.run(
+            [ffmpeg, "-hide_banner", "-v", "error", "-i", str(output), "-f", "null", "-"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        output.unlink(missing_ok=True)
+        raise VideoflowError("MP4 解码复检超过 30 秒") from None
+    if decoded.returncode != 0:
+        output.unlink(missing_ok=True)
+        detail = decoded.stderr.decode("utf-8", "replace")[-2000:]
+        raise VideoflowError(f"MP4 解码复检失败：{detail}")
     report = {
         "status": "success", "provider": "code_animation",
         "resolution": f"{spec['width']}x{spec['height']}", "fps": spec["fps"],
@@ -333,7 +360,9 @@ async def _render_async(job: dict, spec: dict, report_dir: Path) -> dict:
         "output": str(output), "audit": audit,
         "elapsed_seconds": round(time.monotonic() - started, 2),
         "security": {"chromium_sandbox": True, "network_requests": "blocked",
-                     "external_resources": "rejected", "limits": "enforced"},
+                     "external_resources": "rejected", "job_limits": "enforced",
+                     "output_size_limit_bytes": MAX_OUTPUT_BYTES,
+                     "os_cpu_memory_quotas": "not_enforced"},
     }
     write_text(report_dir / "render_report.json", json.dumps(report, ensure_ascii=False, indent=2))
     return report

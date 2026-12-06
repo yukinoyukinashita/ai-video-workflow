@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/initialization-autopilot-adapters
+      - feat/dsh-motion-code-animation
   pull_request:
     branches:
       - main
@@ -29,3 +30,11 @@ jobs:
         run: python -m unittest discover -s tests -p "test_tts_voice.py" -v
       - name: Run TTS adapter tests
         run: python -m unittest discover -s tests -p "test_tts_adapter.py" -v
+      - name: Run code animation preflight tests
+        run: python -m unittest discover -s tests -p "test_code_animation.py" -v
+      - name: Install browser renderer dependencies
+        run: |
+          python -m pip install playwright imageio-ffmpeg
+          python -m playwright install chromium
+      - name: Run real Chromium and FFmpeg smoke render
+        run: python tests/smoke_code_animation.py

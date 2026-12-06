@@ -16,6 +16,7 @@ from .store import Project, VideoflowError, write_text
 
 BUILTIN_HANDLERS = {
     ("builtin.video_engine", "render"): "video_engine",
+    ("builtin.code_animation", "render"): "code_animation",
     ("builtin.edge_tts", "synthesize"): "edge_tts",
 }
 
@@ -390,6 +391,11 @@ def execute_builtin_adapter(adapter_id, operation, project_dir, job_path,
         return render_with_video_engine(
             project_dir=project_dir, job_path=job_path,
             resume=resume, overwrite=overwrite,
+        )
+    if handler == "code_animation":
+        from .code_animation import render_code_animation
+        return render_code_animation(
+            project_dir=project_dir, job_path=job_path, overwrite=overwrite,
         )
     raise VideoflowError(
         f"没有内置执行处理器：{adapter_id}.{operation}。"
