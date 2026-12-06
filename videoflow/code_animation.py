@@ -38,7 +38,7 @@ _FORBIDDEN_JS = re.compile(
     r"ServiceWorker|importScripts|sendBeacon|openDatabase|"
     r"localStorage|sessionStorage|indexedDB|document\.cookie|Math\.random|crypto\.getRandomValues|"
     r"eval|Function|import\s*\(|setTimeout|setInterval|requestAnimationFrame|"
-    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date|window\.open|location\.href)\b",
+    r"requestIdleCallback|performance\.now|Date\.now|new\s+Date|window\.open|window\.opener|window\.parent|window\.top|location)\b",
     re.IGNORECASE,
 )
 _EXTERNAL_URL = re.compile(r"""(?:https?:)?//|url\s*\(""", re.IGNORECASE)
